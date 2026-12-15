@@ -1,6 +1,7 @@
 package launcher
 
 import (
+	"encoding/json"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -99,7 +100,8 @@ func extractSettingsHTTPProxy(text string) string {
 		return ""
 	}
 	val := matches[len(matches)-1][1]
-	if unquoted, err := strconv.Unquote(`"` + val + `"`); err == nil {
+	var unquoted string
+	if err := json.Unmarshal([]byte(`"`+val+`"`), &unquoted); err == nil {
 		val = unquoted
 	}
 	return strings.TrimSpace(val)
@@ -181,32 +183,31 @@ func redactSettingsProxyValue(raw string) string {
 }
 
 func redactAuthorityFallback(s string) string {
-	prefix := ""
-	rest := s
-	if idx := strings.Index(s, "://"); idx >= 0 {
-		prefix = s[:idx+3]
-		rest = s[idx+3:]
-	}
-	authority := rest
-	suffix := ""
-	if slash := strings.IndexByte(rest, '/'); slash >= 0 {
-		authority = rest[:slash]
-		suffix = rest[slash:]
-	}
-	at := strings.LastIndexByte(authority, '@')
+	at := strings.LastIndexByte(s, '@')
 	if at < 0 {
-		return s
+		if strings.Contains(s, "://") {
+			return s
+		}
+		return "[redacted]"
 	}
-	creds := authority[:at]
-	hostPort := authority[at+1:]
+	prefix := ""
+	creds := s[:at]
+	if idx := strings.Index(creds, "://"); idx >= 0 {
+		prefix = creds[:idx+3]
+		creds = creds[idx+3:]
+	}
+	hostPort := s[at+1:]
+	if strings.ContainsAny(creds, "/\\") {
+		return prefix + "***@" + hostPort
+	}
 	if colon := strings.IndexByte(creds, ':'); colon >= 0 {
 		user := creds[:colon]
 		if user != "" {
-			return prefix + user + ":***" + "@" + hostPort + suffix
+			return prefix + user + ":***" + "@" + hostPort
 		}
-		return prefix + "***@" + hostPort + suffix
+		return prefix + "***@" + hostPort
 	}
-	return prefix + creds + ":***" + "@" + hostPort + suffix
+	return prefix + creds + ":***" + "@" + hostPort
 }
 
 func isOwnProxySetting(raw string, preferredPort, activePort int) bool {

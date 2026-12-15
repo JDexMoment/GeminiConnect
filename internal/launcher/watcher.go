@@ -37,14 +37,16 @@ const (
 // and rate-limits automatic session recovery.
 type webChannelMonitor struct {
 	offsetInitialized bool
+	logPath           string
 	offset            int64
 	drops             []time.Time
 	cooldown          time.Time
 }
 
-func (m *webChannelMonitor) ensureOffset() {
-	if !m.offsetInitialized {
+func (m *webChannelMonitor) ensureOffset(logPath string) {
+	if !m.offsetInitialized || m.logPath != logPath {
 		m.offset = -1
+		m.logPath = logPath
 		m.offsetInitialized = true
 	}
 }
@@ -181,8 +183,12 @@ func checkWebChannelRecovery(ctx context.Context, opts WatchOptions, m *webChann
 	if opts.OnWebChannelRecovery == nil || IsProxyPaused(opts.Paths) || isAccountOperationActive(opts.Paths) {
 		return
 	}
-	m.ensureOffset()
-	lines, err := ReadAppendedAntigravityLSLog("", &m.offset)
+	logPath := FindAntigravityLSLogPath()
+	if logPath == "" {
+		return
+	}
+	m.ensureOffset(logPath)
+	lines, err := ReadAppendedAntigravityLSLog(logPath, &m.offset)
 	if err != nil || len(lines) == 0 {
 		return
 	}

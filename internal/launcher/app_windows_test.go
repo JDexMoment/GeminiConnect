@@ -41,3 +41,25 @@ func TestFindAntigravityApp_SupportsIDEExecutable(t *testing.T) {
 		t.Fatalf("FindAntigravityApp() = %q, want %q", got, ideExe)
 	}
 }
+
+func TestCollectDescendantPIDsFromSnapshot_IgnoresUnrelated(t *testing.T) {
+	pairs := [][2]int{
+		{100, 1},   // launched Antigravity root
+		{101, 100}, // direct child
+		{102, 500}, // grandchild via helper cmd.exe (500)
+		{200, 1},   // unrelated Antigravity IDE.exe
+		{201, 200}, // unrelated child
+	}
+	parentOf := map[int]int{
+		100: 1,
+		101: 100,
+		500: 100,
+		102: 500,
+		200: 1,
+		201: 200,
+	}
+	got := collectDescendantPIDsFromSnapshot(100, pairs, parentOf)
+	if len(got) != 3 || got[0] != 100 || got[1] != 101 || got[2] != 102 {
+		t.Fatalf("collectDescendantPIDsFromSnapshot = %v, want [100 101 102]", got)
+	}
+}

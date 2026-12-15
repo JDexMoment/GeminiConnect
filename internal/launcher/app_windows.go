@@ -351,16 +351,17 @@ func LaunchAntigravity(appPath string, env map[string]string, paths *config.Path
 		deadline := time.Now().Add(8 * time.Second)
 		stablePolls := 0
 		for time.Now().Before(deadline) {
-			pairs := ListAntigravityProcessPairs()
+			pairs, parentOf := listWindowsProcessSnapshot()
+			descendants := collectDescendantPIDsFromSnapshot(rootPID, pairs, parentOf)
 			added := false
-			for _, p := range pairs {
-				if !seen[p[0]] {
-					seen[p[0]] = true
-					attached = append(attached, p[0])
+			for _, pid := range descendants {
+				if !seen[pid] {
+					seen[pid] = true
+					attached = append(attached, pid)
 					added = true
 				}
 			}
-			if len(pairs) > 0 && !added {
+			if len(descendants) > 0 && !added {
 				stablePolls++
 				if stablePolls >= 3 {
 					break
@@ -373,6 +374,52 @@ func LaunchAntigravity(appPath string, env map[string]string, paths *config.Path
 		AddAttachedPIDs(paths, attached)
 	}
 	return nil
+}
+
+func collectDescendantPIDsFromSnapshot(rootPID int, pairs [][2]int, parentOf map[int]int) []int {
+	if rootPID <= 0 {
+		return nil
+	}
+	descendant := map[int]bool{rootPID: true}
+	for {
+		added := false
+		for _, p := range pairs {
+			pid, ppid := p[0], p[1]
+			if pid <= 0 || descendant[pid] {
+				continue
+			}
+			if descendant[ppid] {
+				descendant[pid] = true
+				added = true
+				continue
+			}
+			cur := ppid
+			visited := map[int]bool{pid: true}
+			for steps := 0; steps < 32 && cur > 0 && !visited[cur]; steps++ {
+				if descendant[cur] {
+					descendant[pid] = true
+					added = true
+					break
+				}
+				visited[cur] = true
+				next, ok := parentOf[cur]
+				if !ok {
+					break
+				}
+				cur = next
+			}
+		}
+		if !added {
+			break
+		}
+	}
+	var out []int
+	for _, p := range pairs {
+		if descendant[p[0]] {
+			out = append(out, p[0])
+		}
+	}
+	return out
 }
 
 // DetectConflictingUnlockers checks for conflicting proxy/unlocker env vars.

@@ -546,6 +546,25 @@ func TestAnalyzeAntigravityLSLogGoogleBackendAndLocationErrors(t *testing.T) {
 				t.Fatalf("line %q -> expected GOOGLE_SAFETY_FILTER, got %+v", line, sum)
 			}
 		}
+
+		multilineSafety := AnalyzeAntigravityLSLog([]string{
+			`W1214 10:01:06.000 stream.go:7] {`,
+			`  "finishReason":`,
+			`  "SAFETY"`,
+			`}`,
+		})
+		if !multilineSafety.SafetyFiltered || multilineSafety.IssueCode != "GOOGLE_SAFETY_FILTER" {
+			t.Fatalf("expected multiline finishReason SAFETY to be detected, got %+v", multilineSafety)
+		}
+
+		// Separate timestamped records must not pair finishReason key with next record's value.
+		splitRecordsSafety := AnalyzeAntigravityLSLog([]string{
+			`W1214 10:01:07.000 stream.go:8] "finishReason":`,
+			`I1214 10:01:08.000 other.go:9] "SAFETY"`,
+		})
+		if splitRecordsSafety.SafetyFiltered {
+			t.Fatalf("expected separate timestamped records not to pair safety marker, got %+v", splitRecordsSafety)
+		}
 	})
 
 	t.Run("most_recent_backend_error_wins", func(t *testing.T) {
@@ -619,6 +638,25 @@ func TestAnalyzeAntigravityLSLogGoogleBackendAndLocationErrors(t *testing.T) {
 			t.Fatalf("expected ACCOUNT_LOCATION_RESTRICTED without UnsupportedLocation when reason precedes message, got %+v", reasonBeforeMessage)
 		}
 
+		// Separate timestamped records must not pair indivAccountMarker with another record's location marker.
+		separateRecords := AnalyzeAntigravityLSLog([]string{
+			`E1214 10:03:12.000 onboard.go:90] Your current account is not eligible for Gemini Code Assist for individuals.`,
+			`E1214 10:03:13.000 other.go:10] Another feature is not currently available in your location.`,
+		})
+		if separateRecords.AccountLocationRestricted {
+			t.Fatalf("expected separate timestamped records not to pair into ACCOUNT_LOCATION_RESTRICTED, got %+v", separateRecords)
+		}
+
+		// A separate location denial after account restriction must survive if login clears the account restriction.
+		separateThenLogin := AnalyzeAntigravityLSLog([]string{
+			`E1214 10:03:14.000 onboard.go:90] Your current account is not eligible for Gemini Code Assist for individuals. It is not currently available in your location.`,
+			`E1214 10:03:15.000 aicode.go:44] Your location is not eligible for this service.`,
+			`I1214 10:03:16.000 server.go:1] Auth succeeded, refreshing features and managers`,
+		})
+		if separateThenLogin.AccountLocationRestricted || !separateThenLogin.UnsupportedLocation || separateThenLogin.IssueCode != "UNSUPPORTED_LOCATION" {
+			t.Fatalf("expected separate UNSUPPORTED_LOCATION to survive login clearing account restriction, got %+v", separateThenLogin)
+		}
+
 		singleLine := AnalyzeAntigravityLSLog([]string{
 			`E1214 10:03:12.000 API Error: {error:{message:Your current account is not eligible for Gemini Code Assist for individuals. It is not currently available in your location. reason:UNSUPPORTED_LOCATION}}`,
 		})
@@ -649,13 +687,22 @@ func TestDetectForeignAntigravitySettingsProxy(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Commented (line, inline, block) or cleared http.proxy must be ignored.
-	commented := "{\n  // \"http.proxy\": \"http://127.0.0.1:8047\",\n  \"editor.fontSize\": 14, // \"http.proxy\": \"http://127.0.0.1:8047\"\n  /* \"http.proxy\": \"http://127.0.0.1:8047\" */\n  \"http.proxy\": \"\"\n}\n"
-	if err := os.WriteFile(settingsPath, []byte(commented), 0o600); err != nil {
+	// Comment-only settings without an active http.proxy must be ignored.
+	commentOnly := "{\n  // \"http.proxy\": \"http://127.0.0.1:8047\",\n  \"editor.fontSize\": 14, // \"http.proxy\": \"http://127.0.0.1:8047\"\n  /* \"http.proxy\": \"http://127.0.0.1:8047\" */\n}\n"
+	if err := os.WriteFile(settingsPath, []byte(commentOnly), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if fp := DetectForeignAntigravitySettingsProxy(8899, 8899); fp != nil {
-		t.Fatalf("expected commented/empty http.proxy to be ignored, got %+v", fp)
+		t.Fatalf("expected comment-only http.proxy to be ignored, got %+v", fp)
+	}
+
+	// Cleared http.proxy must also be ignored.
+	cleared := "{\n  \"http.proxy\": \"\"\n}\n"
+	if err := os.WriteFile(settingsPath, []byte(cleared), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if fp := DetectForeignAntigravitySettingsProxy(8899, 8899); fp != nil {
+		t.Fatalf("expected empty http.proxy to be ignored, got %+v", fp)
 	}
 
 	// Unrelated directories sorted before Antigravity must not exhaust the scan cap.
@@ -665,13 +712,17 @@ func TestDetectForeignAntigravitySettingsProxy(t *testing.T) {
 		}
 	}
 
-	// AgyConnect's own loopback port must not be flagged as foreign.
-	ours := "{\n  \"http.proxy\": \"http://127.0.0.1:8899\"\n}\n"
-	if err := os.WriteFile(settingsPath, []byte(ours), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if fp := DetectForeignAntigravitySettingsProxy(8899, 8899); fp != nil {
-		t.Fatalf("expected AgyConnect's own proxy port not to be flagged, got %+v", fp)
+	// AgyConnect's own loopback port (including JSON slash-escaped URLs) must not be flagged as foreign.
+	for _, ours := range []string{
+		"{\n  \"http.proxy\": \"http://127.0.0.1:8899\"\n}\n",
+		"{\n  \"http.proxy\": \"http:\\/\\/127.0.0.1:8899\"\n}\n",
+	} {
+		if err := os.WriteFile(settingsPath, []byte(ours), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if fp := DetectForeignAntigravitySettingsProxy(8899, 8899); fp != nil {
+			t.Fatalf("expected AgyConnect's own proxy port not to be flagged (%s), got %+v", ours, fp)
+		}
 	}
 
 	// Credentials in foreign http.proxy must be redacted before surfacing or logging.
@@ -684,14 +735,19 @@ func TestDetectForeignAntigravitySettingsProxy(t *testing.T) {
 		t.Fatalf("expected redacted foreign proxy value, got %+v", fpCreds)
 	}
 
-	// Malformed URLs with credentials must still be redacted by fallback logic.
-	for _, raw := range []string{
-		"socks5h://alice:supersecret@127.0.0.1:badport",
-		"alice:supersecret@127.0.0.1:badport",
+	// Malformed URLs with credentials (including slashes in password) must still be redacted by fallback logic.
+	for _, tc := range []struct {
+		raw        string
+		secret     string
+		wantSubstr string
+	}{
+		{"socks5h://alice:supersecret@127.0.0.1:badport", "supersecret", "alice:***@"},
+		{"alice:supersecret@127.0.0.1:badport", "supersecret", "alice:***@"},
+		{"http://alice:sec/ret@127.0.0.1:badport", "sec/ret", "http://***@127.0.0.1:badport"},
 	} {
-		redacted := redactSettingsProxyValue(raw)
-		if strings.Contains(redacted, "supersecret") || !strings.Contains(redacted, "alice:***@") {
-			t.Fatalf("redactSettingsProxyValue(%q) = %q, expected password redacted", raw, redacted)
+		redacted := redactSettingsProxyValue(tc.raw)
+		if strings.Contains(redacted, tc.secret) || !strings.Contains(redacted, tc.wantSubstr) {
+			t.Fatalf("redactSettingsProxyValue(%q) = %q, expected %q without %q", tc.raw, redacted, tc.wantSubstr, tc.secret)
 		}
 	}
 

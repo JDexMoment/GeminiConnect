@@ -72,8 +72,8 @@ func antigravityLSLogCandidates() []string {
 		if localAppData := os.Getenv("LOCALAPPDATA"); localAppData != "" {
 			bases = append(bases, localAppData)
 		}
-		for _, base := range bases {
-			for _, appName := range appNames {
+		for _, appName := range appNames {
+			for _, base := range bases {
 				out = append(out, filepath.Join(base, appName, "logs", "language_server.log"))
 			}
 		}

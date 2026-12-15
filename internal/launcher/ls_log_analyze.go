@@ -6,6 +6,9 @@ import (
 )
 
 var lsSafetyJSONRE = regexp.MustCompile(`"(?:finish|block)reason"\s*:\s*"(?:safety|prohibited_content|blocklist)"`)
+var lsSafetyKeyRE = regexp.MustCompile(`"(?:finish|block)reason"\s*:\s*$`)
+var lsSafetyValueRE = regexp.MustCompile(`^\s*"(?:safety|prohibited_content|blocklist)"`)
+var lsLogRecordPrefixRE = regexp.MustCompile(`^[iwef]\d{4}\s+\d{2}:\d{2}:\d{2}`)
 
 var lsSafetyMarkers = []string{
 	"blocked by content safety filters",
@@ -95,7 +98,7 @@ func AnalyzeAntigravityLSLog(lines []string) LSLogSummary {
 		locationLine, accountLocLine, socket10013Line        string
 		webChannelLine, lastBackendIssue, lastBackendLine    string
 		pendingAccountLines, pendingLocationLines            int
-		unsupportedDuringPending                             bool
+		unsupportedDuringPending, pendingSafetyKey           bool
 	)
 
 	const (
@@ -107,6 +110,12 @@ func AnalyzeAntigravityLSLog(lines []string) LSLogSummary {
 	for _, raw := range lines {
 		line := strings.TrimSpace(raw)
 		lower := strings.ToLower(line)
+		if lsLogRecordPrefixRE.MatchString(lower) {
+			pendingAccountLines = 0
+			pendingLocationLines = 0
+			unsupportedDuringPending = false
+			pendingSafetyKey = false
+		}
 		hasIndiv := strings.Contains(lower, indivAccountMarker)
 		hasAcctLoc := strings.Contains(lower, acctLocMarker)
 
@@ -176,7 +185,7 @@ func AnalyzeAntigravityLSLog(lines []string) LSLogSummary {
 			notLoggedInLine, unauthorizedLine, modelNotFoundLine, accountLocLine = "", "", "", ""
 		case strings.Contains(lower, "unknown model key") && strings.Contains(lower, "model not found"):
 			modelNotFoundLine = line
-		case !out.AccountLocationRestricted && containsAnyFold(lower, lsUnsupportedLocationMarkers):
+		case !(hasIndiv && hasAcctLoc) && !(pendingAccountLines > 0 && hasAcctLoc) && containsAnyFold(lower, lsUnsupportedLocationMarkers):
 			if !out.UnsupportedLocation {
 				if pendingAccountLines > 0 {
 					unsupportedDuringPending = true
@@ -208,10 +217,13 @@ func AnalyzeAntigravityLSLog(lines []string) LSLogSummary {
 		case strings.Contains(lower, "connection status: connected"):
 			out.WebChannelUnrecovered = 0
 			out.WebChannelReconnected = true
-		case hasSafetyMarker(lower):
+		case hasSafetyMarker(lower) || (pendingSafetyKey && lsSafetyValueRE.MatchString(lower)):
 			out.SafetyFiltered = true
 			lastBackendIssue = "GOOGLE_SAFETY_FILTER"
 			lastBackendLine = line
+			pendingSafetyKey = false
+		case lsSafetyKeyRE.MatchString(lower):
+			pendingSafetyKey = true
 		case strings.Contains(lower, "resource_exhausted (code 429)"):
 			out.Quota429 = true
 			lastBackendIssue = "GOOGLE_QUOTA_429"
@@ -230,6 +242,9 @@ func AnalyzeAntigravityLSLog(lines []string) LSLogSummary {
 			lastBackendLine = line
 		case strings.Contains(lower, "shutting down language server"):
 			out.RestartCount++
+		}
+		if line != "" && !lsSafetyKeyRE.MatchString(lower) {
+			pendingSafetyKey = false
 		}
 	}
 
