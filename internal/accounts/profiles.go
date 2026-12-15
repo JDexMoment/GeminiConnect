@@ -23,9 +23,11 @@ type profileWire struct {
 	SavedAt        json.RawMessage              `json:"saved_at,omitempty"`
 	LastSwitchedAt json.RawMessage              `json:"last_switched_at,omitempty"`
 	Keyring        string                       `json:"keyring,omitempty"`
+	UnifiedKeyring string                       `json:"unified_keyring,omitempty"`
 	Files          map[string]string            `json:"files,omitempty"`
 	DBs            map[string]map[string]string `json:"dbs,omitempty"`
 	AppStorage     map[string]map[string]any    `json:"app_storage,omitempty"`
+	UserScopes     map[string]string            `json:"user_scopes,omitempty"`
 	State          *LiveState                   `json:"state,omitempty"`
 	Quota          *QuotaSnapshot               `json:"quota,omitempty"`
 }
@@ -45,9 +47,11 @@ func (p Profile) MarshalJSON() ([]byte, error) {
 		SavedAt:        savedRaw,
 		LastSwitchedAt: lastRaw,
 		Keyring:        p.State.Keyring,
+		UnifiedKeyring: p.State.UnifiedKeyring,
 		Files:          p.State.Files,
 		DBs:            p.State.DBs,
 		AppStorage:     p.State.AppStorage,
+		UserScopes:     p.State.UserScopes,
 		Quota:          p.Quota,
 	}
 	return json.Marshal(w)
@@ -70,10 +74,12 @@ func (p *Profile) UnmarshalJSON(data []byte) error {
 		p.State = *w.State
 	} else {
 		p.State = LiveState{
-			Keyring:    w.Keyring,
-			Files:      w.Files,
-			DBs:        w.DBs,
-			AppStorage: w.AppStorage,
+			Keyring:        w.Keyring,
+			UnifiedKeyring: w.UnifiedKeyring,
+			Files:          w.Files,
+			DBs:            w.DBs,
+			AppStorage:     w.AppStorage,
+			UserScopes:     w.UserScopes,
 		}
 	}
 	return nil

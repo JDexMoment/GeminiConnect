@@ -11,14 +11,14 @@ var errIncompleteDesktopLogin = errors.New("profile is missing desktop sign-in c
 // A CLI token may still be present during a desktop sign-out or token rotation.
 // Never use it to replace a working desktop sign-in, even for the same email.
 func losesDesktopLogin(before, next LiveState) bool {
-	if HasUsableToken(before.Keyring) {
-		return !HasUsableToken(next.Keyring)
+	if HasUsableToken(before.UnifiedKeyring) || HasUsableToken(before.Keyring) {
+		return !HasUsableToken(next.UnifiedKeyring) && !HasUsableToken(next.Keyring)
 	}
 	return hasDesktopLogin(before) && !hasDesktopLogin(next)
 }
 
 func hasDesktopLogin(st LiveState) bool {
-	if HasUsableToken(st.Keyring) || HasUsableToken(st.Files["standaloneToken"]) {
+	if HasUsableToken(st.UnifiedKeyring) || HasUsableToken(st.Keyring) || HasUsableToken(st.Files["standaloneToken"]) {
 		return true
 	}
 	for _, db := range st.DBs {
@@ -34,6 +34,7 @@ func (m *Manager) installableState(target LiveState) LiveState {
 	out := LiveState{Files: target.Files}
 	if m.Keyring != nil && m.Keyring.Available() {
 		out.Keyring = target.Keyring
+		out.UnifiedKeyring = target.UnifiedKeyring
 	}
 	if len(target.DBs) > 0 {
 		out.DBs = make(map[string]map[string]string)

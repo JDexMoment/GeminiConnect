@@ -103,6 +103,38 @@ func (l *StoreLocator) AppStoragePaths() []string {
 	return out
 }
 
+// ExistingAppDataDirs returns existing Antigravity application support directories.
+func (l *StoreLocator) ExistingAppDataDirs() []string {
+	var out []string
+	for _, d := range l.appDataDirs() {
+		if info, err := os.Stat(d); err == nil && info.IsDir() {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
+// UnifiedSessionFlagPath returns the path to Antigravity's unified-session marker file.
+func (l *StoreLocator) UnifiedSessionFlagPath() string {
+	h := l.home()
+	if h == "" {
+		return ""
+	}
+	return filepath.Join(h, ".gemini", "antigravity-unified-session")
+}
+
+// UserScopePaths returns existing credential-user-scope paths across Antigravity app directories.
+func (l *StoreLocator) UserScopePaths() []string {
+	var out []string
+	for _, d := range l.appDataDirs() {
+		p := filepath.Join(d, "credential-user-scope")
+		if info, err := os.Stat(p); err == nil && !info.IsDir() {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
 // DBPaths returns existing state.vscdb paths.
 func (l *StoreLocator) DBPaths() []string {
 	var out []string
@@ -338,6 +370,20 @@ func (m *Manager) CheckStoreAccess() StoreAccessReport {
 		for _, appPath := range m.Locator.AppStoragePaths() {
 			if err := checkFileReadWrite(appPath); err != nil {
 				issues = append(issues, StoreAccessIssue{Path: appPath, Error: err.Error()})
+			}
+		}
+		for _, scopePath := range m.Locator.UserScopePaths() {
+			if err := checkFileReadWrite(scopePath); err != nil {
+				issues = append(issues, StoreAccessIssue{Path: scopePath, Error: err.Error()})
+			}
+		}
+		if flagPath := m.Locator.UnifiedSessionFlagPath(); flagPath != "" {
+			if _, err := os.Stat(flagPath); err == nil {
+				if rwErr := checkFileReadWrite(flagPath); rwErr != nil {
+					issues = append(issues, StoreAccessIssue{Path: flagPath, Error: rwErr.Error()})
+				}
+			} else if !os.IsNotExist(err) {
+				issues = append(issues, StoreAccessIssue{Path: flagPath, Error: err.Error()})
 			}
 		}
 		for _, tokPath := range m.Locator.TokenFilePaths() {

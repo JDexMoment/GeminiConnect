@@ -13,9 +13,13 @@ func (m *Manager) DoctorAccounts() (*DoctorReport, error) {
 	}
 	identities, _, _, _ := inspectLiveState(st)
 
+	unifiedActive := hasAuthoritativeUnifiedSession(identities)
 	emails := make(map[string]bool)
 	fps := make(map[string]bool)
 	for _, id := range identities {
+		if unifiedActive && id.Store == "keyring" {
+			continue
+		}
 		if id.Email != "" {
 			emails[id.Email] = true
 		}
@@ -44,6 +48,30 @@ func (m *Manager) DoctorAccounts() (*DoctorReport, error) {
 }
 
 func inspectLiveState(st LiveState) (identities []StoreIdentity, primaryEmail, primaryFP, source string) {
+	if st.UnifiedKeyring != "" {
+		email := ExtractEmail(st.UnifiedKeyring)
+		fp := TokenFingerprint(st.UnifiedKeyring)
+		has := HasUsableToken(st.UnifiedKeyring)
+		identities = append(identities, StoreIdentity{
+			Store:       "keyring:unified",
+			Email:       email,
+			Fingerprint: fp,
+			HasToken:    has,
+		})
+		if has {
+			if primaryEmail == "" && email != "" {
+				primaryEmail = email
+				source = "keyring:unified"
+			}
+			if primaryFP == "" && fp != "" {
+				primaryFP = fp
+				if source == "" {
+					source = "keyring:unified"
+				}
+			}
+		}
+	}
+
 	if st.Keyring != "" {
 		email := ExtractEmail(st.Keyring)
 		fp := TokenFingerprint(st.Keyring)
@@ -163,7 +191,11 @@ func inspectLiveState(st LiveState) (identities []StoreIdentity, primaryEmail, p
 }
 
 func checkSessionEmails(identities []StoreIdentity, email string) error {
+	unifiedActive := hasAuthoritativeUnifiedSession(identities)
 	for _, id := range identities {
+		if unifiedActive && id.Store == "keyring" {
+			continue
+		}
 		if email != "" && id.Email != "" && id.Email != email {
 			return fmt.Errorf("store %s has conflicting email %q (want %q)", id.Store, id.Email, email)
 		}
@@ -172,8 +204,12 @@ func checkSessionEmails(identities []StoreIdentity, email string) error {
 }
 
 func checkKnownTokenOwners(identities []StoreIdentity, email string, profiles []*Profile) error {
+	unifiedActive := hasAuthoritativeUnifiedSession(identities)
 	opaqueTokens := make(map[string]string)
 	for _, id := range identities {
+		if unifiedActive && id.Store == "keyring" {
+			continue
+		}
 		if id.HasToken && id.Email == "" {
 			opaqueTokens[id.Fingerprint] = id.Store
 		}

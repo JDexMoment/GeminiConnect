@@ -19,17 +19,28 @@ type KeyringStore interface {
 	Delete() error
 }
 
-// OSKeyring implements KeyringStore using github.com/zalando/go-keyring.
+// DualKeyringStore optionally exposes Antigravity's unified session keyring entry
+// alongside the legacy keyring slot.
+type DualKeyringStore interface {
+	KeyringStore
+	ReadUnified() (string, error)
+	WriteUnified(secret string) error
+	DeleteUnified() error
+}
+
+// OSKeyring implements KeyringStore and DualKeyringStore using github.com/zalando/go-keyring.
 type OSKeyring struct {
-	Service string
-	Account string
+	Service        string
+	Account        string
+	UnifiedAccount string
 }
 
 // NewOSKeyring returns an OSKeyring configured for Antigravity's default service/account.
 func NewOSKeyring() *OSKeyring {
 	return &OSKeyring{
-		Service: KeyringService,
-		Account: KeyringAccount,
+		Service:        KeyringService,
+		Account:        KeyringAccount,
+		UnifiedAccount: KeyringAccountUnified,
 	}
 }
 
@@ -60,12 +71,11 @@ func normalizeKeyringSecret(secret string) string {
 	return s
 }
 
-// Read retrieves the secret from the OS keyring, returning ("", nil) if not found.
-func (k *OSKeyring) Read() (string, error) {
+func (k *OSKeyring) readAccount(acct string) (string, error) {
 	if !k.Available() {
 		return "", nil
 	}
-	val, err := keyring.Get(k.service(), k.account())
+	val, err := keyring.Get(k.service(), acct)
 	if errors.Is(err, keyring.ErrNotFound) {
 		return "", nil
 	}
@@ -75,25 +85,43 @@ func (k *OSKeyring) Read() (string, error) {
 	return normalizeKeyringSecret(val), nil
 }
 
-// Write stores secret in the OS keyring.
-func (k *OSKeyring) Write(secret string) error {
+func (k *OSKeyring) writeAccount(acct, secret string) error {
 	if !k.Available() {
 		return errors.New("os keyring unavailable in headless session")
 	}
-	return keyring.Set(k.service(), k.account(), normalizeKeyringSecret(secret))
+	return keyring.Set(k.service(), acct, normalizeKeyringSecret(secret))
 }
 
-// Delete removes the secret from the OS keyring, ignoring not-found errors.
-func (k *OSKeyring) Delete() error {
+func (k *OSKeyring) deleteAccount(acct string) error {
 	if !k.Available() {
 		return nil
 	}
-	err := keyring.Delete(k.service(), k.account())
+	err := keyring.Delete(k.service(), acct)
 	if errors.Is(err, keyring.ErrNotFound) {
 		return nil
 	}
 	return err
 }
+
+// Read retrieves the legacy secret from the OS keyring, returning ("", nil) if not found.
+func (k *OSKeyring) Read() (string, error) { return k.readAccount(k.account()) }
+
+// Write stores secret in the legacy OS keyring entry.
+func (k *OSKeyring) Write(secret string) error { return k.writeAccount(k.account(), secret) }
+
+// Delete removes the legacy secret from the OS keyring, ignoring not-found errors.
+func (k *OSKeyring) Delete() error { return k.deleteAccount(k.account()) }
+
+// ReadUnified retrieves the unified session secret from the OS keyring, returning ("", nil) if not found.
+func (k *OSKeyring) ReadUnified() (string, error) { return k.readAccount(k.unifiedAccount()) }
+
+// WriteUnified stores secret in the unified OS keyring entry.
+func (k *OSKeyring) WriteUnified(secret string) error {
+	return k.writeAccount(k.unifiedAccount(), secret)
+}
+
+// DeleteUnified removes the unified session secret from the OS keyring, ignoring not-found errors.
+func (k *OSKeyring) DeleteUnified() error { return k.deleteAccount(k.unifiedAccount()) }
 
 func (k *OSKeyring) service() string {
 	if k.Service != "" {
@@ -107,4 +135,11 @@ func (k *OSKeyring) account() string {
 		return k.Account
 	}
 	return KeyringAccount
+}
+
+func (k *OSKeyring) unifiedAccount() string {
+	if k.UnifiedAccount != "" {
+		return k.UnifiedAccount
+	}
+	return KeyringAccountUnified
 }

@@ -157,6 +157,12 @@ func (m *Manager) CaptureLiveStateWithErrors() (LiveState, error) {
 		} else if secret != "" {
 			st.Keyring = secret
 		}
+		unified, err := m.readUnifiedKeyring()
+		if err != nil {
+			errs = append(errs, fmt.Errorf("read unified keyring: %w", err))
+		} else if unified != "" {
+			st.UnifiedKeyring = unified
+		}
 	}
 
 	for name, path := range m.Locator.TokenFilePaths() {
@@ -200,6 +206,11 @@ func (m *Manager) CaptureLiveStateWithErrors() (LiveState, error) {
 			st.AppStorage[logicalAppStorageKey(appPath)] = kvs
 		}
 	}
+	if scopes, err := m.captureUserScopes(); err != nil {
+		errs = append(errs, err)
+	} else if len(scopes) > 0 {
+		st.UserScopes = scopes
+	}
 	return st, errors.Join(errs...)
 }
 
@@ -221,6 +232,18 @@ func (m *Manager) ApplyLiveState(state LiveState, clearMissing bool) error {
 				return fmt.Errorf("delete keyring: %w", err)
 			}
 		}
+		if state.UnifiedKeyring != "" {
+			if err := m.writeUnifiedKeyring(state.UnifiedKeyring); err != nil {
+				return fmt.Errorf("write unified keyring: %w", err)
+			}
+		} else if clearMissing {
+			if err := m.deleteUnifiedKeyring(); err != nil {
+				return fmt.Errorf("delete unified keyring: %w", err)
+			}
+		}
+	}
+	if err := m.syncUnifiedSessionMarker(state, clearMissing); err != nil {
+		return err
 	}
 
 	for name, path := range m.Locator.TokenFilePaths() {
@@ -248,7 +271,7 @@ func (m *Manager) ApplyLiveState(state LiveState, clearMissing bool) error {
 			return fmt.Errorf("sync app_storage %q: %w", appPath, err)
 		}
 	}
-	return nil
+	return m.applyUserScopes(state.UserScopes, clearMissing)
 }
 
 // ClearActiveSession removes credentials from all 4 stores.
@@ -406,6 +429,7 @@ func (m *Manager) saveCurrentLocked(name string) (*Profile, error) {
 }
 
 func (m *Manager) saveStateAsProfileLocked(st LiveState, name string, updateExisting bool) (*Profile, error) {
+	st = sanitizeUnifiedSnapshot(st)
 	_, email, fp, _ := inspectLiveState(st)
 	if fp == "" {
 		return nil, fmt.Errorf("no active signed-in session found")
@@ -485,6 +509,7 @@ func (m *Manager) saveStateAsProfileLocked(st LiveState, name string, updateExis
 }
 
 func (m *Manager) syncStateToProfileLocked(st LiveState) (string, string, error) {
+	st = sanitizeUnifiedSnapshot(st)
 	identities, email, fp, _ := inspectLiveState(st)
 	if fp == "" {
 		return "none", "", nil
@@ -568,7 +593,7 @@ func (m *Manager) switchAccountLocked(name string, restart bool, attachProxy boo
 	if stateFingerprint(candidate) == "" {
 		return nil, fmt.Errorf("profile %q has no saved sign-in credentials", name)
 	}
-	if !HasUsableToken(candidate.Keyring) && !m.hasPendingSwitchRollback() {
+	if !HasUsableToken(candidate.Keyring) && !HasUsableToken(candidate.UnifiedKeyring) && !m.hasPendingSwitchRollback() {
 		live, err := m.CaptureLiveStateWithErrors()
 		if err != nil {
 			return nil, fmt.Errorf("check desktop session before switch: %w", err)
@@ -723,8 +748,9 @@ func (m *Manager) DeleteAccount(name string) error {
 // and OAuth DB keys) without touching app_storage.json or cached model/tier status keys.
 func (m *Manager) applyRefreshedTokensOnly(state LiveState) error {
 	tokensOnly := LiveState{
-		Keyring: state.Keyring,
-		Files:   state.Files,
+		Keyring:        state.Keyring,
+		UnifiedKeyring: state.UnifiedKeyring,
+		Files:          state.Files,
 	}
 	if len(state.DBs) > 0 {
 		tokensOnly.DBs = make(map[string]map[string]string, len(state.DBs))
@@ -740,9 +766,16 @@ func (m *Manager) applyRefreshedTokensOnly(state LiveState) error {
 			}
 		}
 	}
-	if m.Keyring != nil && m.Keyring.Available() && tokensOnly.Keyring != "" {
-		if err := m.Keyring.Write(tokensOnly.Keyring); err != nil {
-			return fmt.Errorf("write keyring: %w", err)
+	if m.Keyring != nil && m.Keyring.Available() {
+		if tokensOnly.Keyring != "" {
+			if err := m.Keyring.Write(tokensOnly.Keyring); err != nil {
+				return fmt.Errorf("write keyring: %w", err)
+			}
+		}
+		if tokensOnly.UnifiedKeyring != "" {
+			if err := m.writeUnifiedKeyring(tokensOnly.UnifiedKeyring); err != nil {
+				return fmt.Errorf("write unified keyring: %w", err)
+			}
 		}
 	}
 	for name, path := range m.Locator.TokenFilePaths() {
@@ -780,7 +813,8 @@ func (m *Manager) applyRefreshedLiveLocked(expected, updated LiveState) {
 		return
 	}
 	live, err := m.CaptureLiveStateWithErrors()
-	if err != nil || live.Keyring != expected.Keyring || !maps.Equal(live.Files, expected.Files) ||
+	if err != nil || live.Keyring != expected.Keyring || live.UnifiedKeyring != expected.UnifiedKeyring ||
+		!maps.Equal(live.Files, expected.Files) ||
 		!maps.EqualFunc(live.DBs, expected.DBs, maps.Equal[map[string]string]) || m.isAppRunning() {
 		return
 	}

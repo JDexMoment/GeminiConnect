@@ -13,10 +13,11 @@ import (
 )
 
 const (
-	KeyringService  = "gemini"
-	KeyringAccount  = "antigravity"
-	GoKeyringPrefix = "go-keyring-base64:"
-	SchemaVersion   = 1
+	KeyringService        = "gemini"
+	KeyringAccount        = "antigravity"
+	KeyringAccountUnified = "antigravity-unified"
+	GoKeyringPrefix       = "go-keyring-base64:"
+	SchemaVersion         = 1
 )
 
 // DBAuthKeys are all session keys stored in state.vscdb ItemTable that must be
@@ -42,12 +43,14 @@ type AppController interface {
 	Relaunch(attachProxy bool) error
 }
 
-// LiveState represents a snapshot of all 4 local credential stores.
+// LiveState represents a snapshot of local credential stores.
 type LiveState struct {
-	Keyring    string                    `json:"keyring,omitempty"`
-	Files      map[string]string         `json:"files,omitempty"`
-	DBs        map[string]map[string]string `json:"dbs,omitempty"`
-	AppStorage map[string]map[string]any `json:"app_storage,omitempty"`
+	Keyring        string                       `json:"keyring,omitempty"`
+	UnifiedKeyring string                       `json:"unified_keyring,omitempty"`
+	Files          map[string]string            `json:"files,omitempty"`
+	DBs            map[string]map[string]string `json:"dbs,omitempty"`
+	AppStorage     map[string]map[string]any    `json:"app_storage,omitempty"`
+	UserScopes     map[string]string            `json:"user_scopes,omitempty"`
 }
 
 // QuotaBucket represents a single rate-limit window (e.g. 5h or weekly) inside a model pool.
@@ -413,6 +416,7 @@ func UnprotectState(in LiveState) (LiveState, error) {
 func transformState(in LiveState, fn func(string) (string, error)) (LiveState, error) {
 	out := LiveState{
 		AppStorage: in.AppStorage,
+		UserScopes: in.UserScopes,
 	}
 	if in.Keyring != "" {
 		v, err := fn(in.Keyring)
@@ -420,6 +424,13 @@ func transformState(in LiveState, fn func(string) (string, error)) (LiveState, e
 			return LiveState{}, err
 		}
 		out.Keyring = v
+	}
+	if in.UnifiedKeyring != "" {
+		v, err := fn(in.UnifiedKeyring)
+		if err != nil {
+			return LiveState{}, err
+		}
+		out.UnifiedKeyring = v
 	}
 	if len(in.Files) > 0 {
 		out.Files = make(map[string]string, len(in.Files))

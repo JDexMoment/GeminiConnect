@@ -277,7 +277,10 @@ type tokenCandidate struct {
 }
 
 func collectTokenCandidates(state LiveState) []tokenCandidate {
-	sources := make([]tokenSource, 0, 8)
+	sources := make([]tokenSource, 0, 9)
+	if strings.TrimSpace(state.UnifiedKeyring) != "" {
+		sources = append(sources, tokenSource{kind: "unified_keyring", raw: state.UnifiedKeyring})
+	}
 	if strings.TrimSpace(state.Keyring) != "" {
 		sources = append(sources, tokenSource{kind: "keyring", raw: state.Keyring})
 	}
@@ -742,6 +745,9 @@ func writeBackTokenSource(state *LiveState, src tokenSource, decoded map[string]
 	}
 	reencoded := reencodeTokenPayload(src.raw, encoded)
 	switch src.kind {
+	case "unified_keyring":
+		state.UnifiedKeyring = reencoded
+		return true
 	case "keyring":
 		state.Keyring = reencoded
 		return true
