@@ -515,3 +515,234 @@ func TestAddAttachedPIDsWaitsForProfileFileLock(t *testing.T) {
 		t.Fatal("attachment was not recorded after releasing the profile lock")
 	}
 }
+
+func TestAnalyzeAntigravityLSLogGoogleBackendAndLocationErrors(t *testing.T) {
+	t.Run("not_found_404_and_answer_reset", func(t *testing.T) {
+		lines := []string{
+			"E1214 10:00:00.000 client.go:1] Run: NOT_FOUND (code 404): Requested entity was not found.",
+		}
+		sum := AnalyzeAntigravityLSLog(lines)
+		if !sum.NotFound404 || sum.IssueCode != "GOOGLE_NOT_FOUND_404" {
+			t.Fatalf("expected GOOGLE_NOT_FOUND_404, got %+v", sum)
+		}
+		lines = append(lines, "I1214 10:00:05.000 client.go:2] Post https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x1 ResponseID: resp-1")
+		cleared := AnalyzeAntigravityLSLog(lines)
+		if cleared.NotFound404 || cleared.IssueCode != "" {
+			t.Fatalf("expected successful answer to clear 404, got %+v", cleared)
+		}
+	})
+
+	t.Run("safety_filter", func(t *testing.T) {
+		for _, line := range []string{
+			"W1214 10:01:00.000 stream.go:1] The response was blocked by content safety filters.",
+			"W1214 10:01:01.000 stream.go:2] finishReason: FINISH_REASON_PROHIBITED_CONTENT",
+			`W1214 10:01:02.000 stream.go:3] {"finishReason": "SAFETY"}`,
+			`W1214 10:01:03.000 stream.go:4] {"finishReason":"SAFETY"}`,
+			`W1214 10:01:04.000 stream.go:5] {"blockReason":"PROHIBITED_CONTENT"}`,
+			`W1214 10:01:05.000 client.go:6] streamGenerateContent ResponseID: resp-safety {"finishReason":"SAFETY"}`,
+		} {
+			sum := AnalyzeAntigravityLSLog([]string{line})
+			if !sum.SafetyFiltered || sum.IssueCode != "GOOGLE_SAFETY_FILTER" {
+				t.Fatalf("line %q -> expected GOOGLE_SAFETY_FILTER, got %+v", line, sum)
+			}
+		}
+	})
+
+	t.Run("most_recent_backend_error_wins", func(t *testing.T) {
+		sum := AnalyzeAntigravityLSLog([]string{
+			`W1214 10:01:02.000 stream.go:3] {"finishReason": "SAFETY"}`,
+			`E1214 10:02:02.000 RESOURCE_EXHAUSTED (code 429): quota exceeded`,
+		})
+		if !sum.SafetyFiltered || !sum.Quota429 || sum.IssueCode != "GOOGLE_QUOTA_429" {
+			t.Fatalf("expected latest backend error GOOGLE_QUOTA_429, got %+v", sum)
+		}
+
+		sum2 := AnalyzeAntigravityLSLog([]string{
+			`E1214 10:02:02.000 RESOURCE_EXHAUSTED (code 429): quota exceeded`,
+			`E1214 10:02:03.000 INTERNAL (code 500): backend failure`,
+		})
+		if sum2.IssueCode != "GOOGLE_INTERNAL_500" {
+			t.Fatalf("expected latest backend error GOOGLE_INTERNAL_500, got %+v", sum2)
+		}
+	})
+
+	t.Run("overload_503_quota_429_internal_500", func(t *testing.T) {
+		s503 := AnalyzeAntigravityLSLog([]string{"E1214 10:02:00.000 UNAVAILABLE (code 503): No capacity available for model gemini-2.5-pro"})
+		if !s503.Overloaded503 || s503.IssueCode != "GOOGLE_OVERLOAD_503" {
+			t.Fatalf("expected GOOGLE_OVERLOAD_503, got %+v", s503)
+		}
+		sTraffic := AnalyzeAntigravityLSLog([]string{"W1214 10:02:01.000 Model is experiencing high traffic"})
+		if !sTraffic.Overloaded503 || sTraffic.IssueCode != "GOOGLE_OVERLOAD_503" {
+			t.Fatalf("expected GOOGLE_OVERLOAD_503 for high traffic, got %+v", sTraffic)
+		}
+		s429 := AnalyzeAntigravityLSLog([]string{"E1214 10:02:02.000 RESOURCE_EXHAUSTED (code 429): quota exceeded"})
+		if !s429.Quota429 || s429.IssueCode != "GOOGLE_QUOTA_429" {
+			t.Fatalf("expected GOOGLE_QUOTA_429, got %+v", s429)
+		}
+		s500 := AnalyzeAntigravityLSLog([]string{"E1214 10:02:03.000 INTERNAL (code 500): backend failure"})
+		if !s500.ServerError500 || s500.IssueCode != "GOOGLE_INTERNAL_500" {
+			t.Fatalf("expected GOOGLE_INTERNAL_500, got %+v", s500)
+		}
+	})
+
+	t.Run("aicode_and_individual_account_location", func(t *testing.T) {
+		aicode := AnalyzeAntigravityLSLog([]string{
+			"E1214 10:03:00.000 aicode_fallback.go:44] 403 PERMISSION_DENIED: Your location is not eligible for this service at this time.",
+		})
+		if !aicode.UnsupportedLocation || aicode.IssueCode != "UNSUPPORTED_LOCATION" {
+			t.Fatalf("expected UNSUPPORTED_LOCATION for aicode 403, got %+v", aicode)
+		}
+
+		splitAccount := AnalyzeAntigravityLSLog([]string{
+			`E1214 10:03:10.000 onboard.go:90] "message": "Your current account is not eligible for Gemini Code Assist for individuals.`,
+			`Gemini Code Assist for individuals is not currently available in your location."`,
+		})
+		if !splitAccount.AccountLocationRestricted || splitAccount.IssueCode != "ACCOUNT_LOCATION_RESTRICTED" {
+			t.Fatalf("expected ACCOUNT_LOCATION_RESTRICTED for split JSON error, got %+v", splitAccount)
+		}
+
+		splitWithReason := AnalyzeAntigravityLSLog([]string{
+			`E1214 10:03:11.000 onboard.go:90] "message": "Your current account is not eligible for Gemini Code Assist for individuals.`,
+			`"reason": "UNSUPPORTED_LOCATION",`,
+			`Gemini Code Assist for individuals is not currently available in your location."`,
+		})
+		if !splitWithReason.AccountLocationRestricted || splitWithReason.UnsupportedLocation || splitWithReason.IssueCode != "ACCOUNT_LOCATION_RESTRICTED" {
+			t.Fatalf("expected ACCOUNT_LOCATION_RESTRICTED without UnsupportedLocation for split JSON block, got %+v", splitWithReason)
+		}
+
+		reasonBeforeMessage := AnalyzeAntigravityLSLog([]string{
+			`E1214 10:03:11.500 onboard.go:90] "reason": "UNSUPPORTED_LOCATION",`,
+			`"message": "Your current account is not eligible for Gemini Code Assist for individuals.`,
+			`Gemini Code Assist for individuals is not currently available in your location."`,
+		})
+		if !reasonBeforeMessage.AccountLocationRestricted || reasonBeforeMessage.UnsupportedLocation || reasonBeforeMessage.IssueCode != "ACCOUNT_LOCATION_RESTRICTED" {
+			t.Fatalf("expected ACCOUNT_LOCATION_RESTRICTED without UnsupportedLocation when reason precedes message, got %+v", reasonBeforeMessage)
+		}
+
+		singleLine := AnalyzeAntigravityLSLog([]string{
+			`E1214 10:03:12.000 API Error: {error:{message:Your current account is not eligible for Gemini Code Assist for individuals. It is not currently available in your location. reason:UNSUPPORTED_LOCATION}}`,
+		})
+		if !singleLine.AccountLocationRestricted || singleLine.IssueCode != "ACCOUNT_LOCATION_RESTRICTED" {
+			t.Fatalf("expected ACCOUNT_LOCATION_RESTRICTED for single-line API error, got %+v", singleLine)
+		}
+	})
+}
+
+func TestDetectForeignAntigravitySettingsProxy(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("APPDATA", home)
+	t.Setenv("XDG_CONFIG_HOME", home)
+
+	var profileBase string
+	switch runtime.GOOS {
+	case "windows":
+		profileBase = home
+	case "darwin":
+		profileBase = filepath.Join(home, "Library", "Application Support")
+	default:
+		profileBase = home
+	}
+
+	settingsPath := filepath.Join(profileBase, "Antigravity - Insiders", "User", "settings.json")
+	if err := os.MkdirAll(filepath.Dir(settingsPath), 0o700); err != nil {
+		t.Fatal(err)
+	}
+
+	// Commented (line, inline, block) or cleared http.proxy must be ignored.
+	commented := "{\n  // \"http.proxy\": \"http://127.0.0.1:8047\",\n  \"editor.fontSize\": 14, // \"http.proxy\": \"http://127.0.0.1:8047\"\n  /* \"http.proxy\": \"http://127.0.0.1:8047\" */\n  \"http.proxy\": \"\"\n}\n"
+	if err := os.WriteFile(settingsPath, []byte(commented), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if fp := DetectForeignAntigravitySettingsProxy(8899, 8899); fp != nil {
+		t.Fatalf("expected commented/empty http.proxy to be ignored, got %+v", fp)
+	}
+
+	// Unrelated directories sorted before Antigravity must not exhaust the scan cap.
+	for i := 0; i < maxAntigravityProfileScan+10; i++ {
+		if err := os.MkdirAll(filepath.Join(profileBase, "000-unrelated-"+strconv.Itoa(i)), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// AgyConnect's own loopback port must not be flagged as foreign.
+	ours := "{\n  \"http.proxy\": \"http://127.0.0.1:8899\"\n}\n"
+	if err := os.WriteFile(settingsPath, []byte(ours), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if fp := DetectForeignAntigravitySettingsProxy(8899, 8899); fp != nil {
+		t.Fatalf("expected AgyConnect's own proxy port not to be flagged, got %+v", fp)
+	}
+
+	// Credentials in foreign http.proxy must be redacted before surfacing or logging.
+	withCreds := "{\n  \"http.proxy\": \"http://alice:supersecret@127.0.0.1:8047\"\n}\n"
+	if err := os.WriteFile(settingsPath, []byte(withCreds), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	fpCreds := DetectForeignAntigravitySettingsProxy(8899, 8899)
+	if fpCreds == nil || strings.Contains(fpCreds.Value, "supersecret") || fpCreds.Value != "http://alice:***@127.0.0.1:8047" {
+		t.Fatalf("expected redacted foreign proxy value, got %+v", fpCreds)
+	}
+
+	// Malformed URLs with credentials must still be redacted by fallback logic.
+	for _, raw := range []string{
+		"socks5h://alice:supersecret@127.0.0.1:badport",
+		"alice:supersecret@127.0.0.1:badport",
+	} {
+		redacted := redactSettingsProxyValue(raw)
+		if strings.Contains(redacted, "supersecret") || !strings.Contains(redacted, "alice:***@") {
+			t.Fatalf("redactSettingsProxyValue(%q) = %q, expected password redacted", raw, redacted)
+		}
+	}
+
+	// Non-HTTP scheme or mismatching active port must still be flagged as foreign.
+	socksOwnPort := "{\n  \"http.proxy\": \"socks5://127.0.0.1:8899\"\n}\n"
+	if err := os.WriteFile(settingsPath, []byte(socksOwnPort), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if fp := DetectForeignAntigravitySettingsProxy(8899, 8899); fp == nil {
+		t.Fatal("expected socks5://127.0.0.1:8899 to be flagged as foreign")
+	}
+
+	mismatchActive := "{\n  \"http.proxy\": \"http://127.0.0.1:8899\"\n}\n"
+	if err := os.WriteFile(settingsPath, []byte(mismatchActive), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if fp := DetectForeignAntigravitySettingsProxy(8899, 9000); fp == nil {
+		t.Fatal("expected http://127.0.0.1:8899 to be flagged when activePort=9000")
+	}
+
+	// Later null setting overrides earlier http.proxy string.
+	overriddenNull := "{\n  \"http.proxy\": \"http://127.0.0.1:8047\",\n  \"http.proxy\": null\n}\n"
+	if err := os.WriteFile(settingsPath, []byte(overriddenNull), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if fp := DetectForeignAntigravitySettingsProxy(8899, 8899); fp != nil {
+		t.Fatalf("expected http.proxy overridden by null to be ignored, got %+v", fp)
+	}
+
+	// A foreign proxy in settings.json must be reported and surfaced in diagnostics.
+	foreign := "{\n  \"editor.fontSize\": 14,\n  \"http.proxy\": \"http://127.0.0.1:8047\"\n}\n"
+	if err := os.WriteFile(settingsPath, []byte(foreign), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	fp := DetectForeignAntigravitySettingsProxy(8899, 8899)
+	if fp == nil || fp.Value != "http://127.0.0.1:8047" || fp.Path != settingsPath {
+		t.Fatalf("expected foreign settings proxy to be detected, got %+v", fp)
+	}
+
+	paths, _ := config.ResolvePaths(t.TempDir())
+	checks := RunDiagnosticsWithPort(paths, 8899, 8899)
+	var found bool
+	for _, c := range checks {
+		if c.Name == "antigravity_settings_proxy" {
+			found = true
+			if c.OK || c.Code != "FOREIGN_SETTINGS_PROXY" || !strings.Contains(c.Summary, "127.0.0.1:8047") {
+				t.Fatalf("unexpected diagnostic check: %+v", c)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("antigravity_settings_proxy check missing from RunDiagnosticsWithPort")
+	}
+}

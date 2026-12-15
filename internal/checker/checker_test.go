@@ -23,6 +23,7 @@ import (
 	"time"
 
 	"github.com/javadSharifi/AgyConnect/v2/internal/config"
+	"github.com/javadSharifi/AgyConnect/v2/internal/netutil"
 )
 
 func TestProbeReachDetailedPreservesTimeout(t *testing.T) {
@@ -733,5 +734,36 @@ func TestFragProxy_CloseAbortsImmediately(t *testing.T) {
 	}
 	if elapsed := time.Since(start); elapsed > 2*time.Second {
 		t.Fatalf("FragProxy.Close took %v, expected immediate abort", elapsed)
+	}
+}
+
+func TestGoogleAndAIHostLists_ContainExpectedUniqueHosts(t *testing.T) {
+	seen := make(map[string]bool)
+	for _, list := range [][]string{GeminiAndAIStudioHosts, AntigravitySupportHosts} {
+		for _, h := range list {
+			if h == "" || strings.TrimSpace(h) != h {
+				t.Fatalf("invalid host entry %q", h)
+			}
+			if seen[h] {
+				t.Fatalf("duplicate host entry %q", h)
+			}
+			if !netutil.IsGoogleOrCloudCodeHost(h) {
+				t.Fatalf("host %q is not matched by netutil.IsGoogleOrCloudCodeHost", h)
+			}
+			seen[h] = true
+		}
+	}
+	for _, required := range []string{
+		"aicode.googleapis.com",
+		"fonts.gstatic.com",
+		"ai.studio",
+		"ai.google.dev",
+		"jules.google",
+		"deepmind.google",
+		"aiplatform.googleapis.com",
+	} {
+		if !seen[required] {
+			t.Fatalf("missing expected host %q", required)
+		}
 	}
 }

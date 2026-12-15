@@ -52,36 +52,60 @@ type processEntry32W struct {
 	ExeFile         [260]uint16
 }
 
-// FindAntigravityApp locates Antigravity.exe on Windows.
+var windowsAntigravityExeNames = []string{
+	"Antigravity.exe",
+	"Antigravity IDE.exe",
+}
+
+func isWindowsAntigravityExe(exe string) bool {
+	for _, name := range windowsAntigravityExeNames {
+		if strings.EqualFold(exe, name) {
+			return true
+		}
+	}
+	return false
+}
+
+// FindAntigravityApp locates Antigravity.exe or Antigravity IDE.exe on Windows.
 func FindAntigravityApp() string {
 	if env := strings.TrimSpace(os.Getenv("AGY_APP_PATH")); env != "" {
 		if info, err := os.Stat(env); err == nil && !info.IsDir() {
 			return env
 		}
 	}
-	if p, err := exec.LookPath("Antigravity.exe"); err == nil {
-		return p
+	for _, exeName := range windowsAntigravityExeNames {
+		if p, err := exec.LookPath(exeName); err == nil {
+			return p
+		}
 	}
-	var candidates []string
+	var roots []string
 	if v := os.Getenv("LOCALAPPDATA"); v != "" {
-		candidates = append(candidates, filepath.Join(v, "Programs", "Antigravity", "Antigravity.exe"))
+		roots = append(roots,
+			filepath.Join(v, "Programs", "Antigravity"),
+			filepath.Join(v, "Programs", "Antigravity IDE"),
+		)
 	}
-	if v := os.Getenv("ProgramFiles"); v != "" {
-		candidates = append(candidates, filepath.Join(v, "Antigravity", "Antigravity.exe"))
+	for _, envKey := range []string{"ProgramFiles", "ProgramFiles(x86)"} {
+		if v := os.Getenv(envKey); v != "" {
+			roots = append(roots,
+				filepath.Join(v, "Antigravity"),
+				filepath.Join(v, "Antigravity IDE"),
+			)
+		}
 	}
-	if v := os.Getenv("ProgramFiles(x86)"); v != "" {
-		candidates = append(candidates, filepath.Join(v, "Antigravity", "Antigravity.exe"))
-	}
-	for _, c := range candidates {
-		if c != "" {
+	for _, root := range roots {
+		for _, exeName := range windowsAntigravityExeNames {
+			c := filepath.Join(root, exeName)
 			if info, err := os.Stat(c); err == nil && !info.IsDir() {
 				return c
 			}
 		}
 	}
 	for _, hive := range []uintptr{hkeyCurrentUser, hkeyLocalMachine} {
-		if p := readRegAppPath(hive, `SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\Antigravity.exe`); p != "" {
-			return p
+		for _, exeName := range windowsAntigravityExeNames {
+			if p := readRegAppPath(hive, `SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\`+exeName); p != "" {
+				return p
+			}
 		}
 	}
 	return ""
@@ -146,7 +170,7 @@ func listWindowsProcessSnapshot() ([][2]int, map[int]int) {
 			parentOf[pid] = ppid
 		}
 		exe := strings.ToLower(syscall.UTF16ToString(pe.ExeFile[:]))
-		if exe == "antigravity.exe" && windowsProcessOwnedBy(pe.ProcessID, user.User.Sid) {
+		if isWindowsAntigravityExe(exe) && windowsProcessOwnedBy(pe.ProcessID, user.User.Sid) {
 			pairs = append(pairs, [2]int{pid, ppid})
 		}
 		pe.Size = uint32(unsafe.Sizeof(pe))

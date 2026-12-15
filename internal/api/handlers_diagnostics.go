@@ -229,12 +229,16 @@ func (s *Server) handleGoogleDiagnostics(w http.ResponseWriter, r *http.Request)
 				lsStep.OK = false
 				cat := accounts.ErrCategoryAuth
 				switch lsSum.IssueCode {
-				case "UNSUPPORTED_LOCATION":
+				case "UNSUPPORTED_LOCATION", "ACCOUNT_LOCATION_RESTRICTED":
 					cat = accounts.ErrCategoryEligibility
 				case "SOCKET_ACCESS_DENIED", "WEBCHANNEL_DISCONNECT":
 					cat = accounts.ErrCategoryNetwork
 				case "MODEL_NOT_FOUND":
 					cat = accounts.ErrCategorySchema
+				case "GOOGLE_QUOTA_429":
+					cat = accounts.ErrCategoryRateLimit
+				case "GOOGLE_SAFETY_FILTER", "GOOGLE_OVERLOAD_503", "GOOGLE_NOT_FOUND_404", "GOOGLE_INTERNAL_500":
+					cat = accounts.ErrCategoryUpstream
 				}
 				msg := lsSum.LastErrorLine
 				if redacted := redactLogLines([]string{msg}); len(redacted) > 0 {

@@ -687,11 +687,7 @@ func (s *Server) handlePlainHTTP(ctx context.Context, clientConn net.Conn, req *
 }
 
 func isGoogleOrCloudCodeHost(host string) bool {
-	h := strings.ToLower(strings.TrimSuffix(strings.TrimSpace(host), "."))
-	return h == "googleapis.com" || strings.HasSuffix(h, ".googleapis.com") ||
-		h == "google.com" || strings.HasSuffix(h, ".google.com") ||
-		h == "gstatic.com" || strings.HasSuffix(h, ".gstatic.com") ||
-		h == "gemini.google" || strings.HasSuffix(h, ".gemini.google")
+	return netutil.IsGoogleOrCloudCodeHost(host)
 }
 
 func isPrivateOrLocalHost(host string) bool {

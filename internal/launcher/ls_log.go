@@ -12,20 +12,26 @@ const maxLSLogReadBytes = 256 * 1024
 
 // LSLogSummary summarizes recent critical events and errors found in Antigravity's language_server.log.
 type LSLogSummary struct {
-	Path                  string `json:"path,omitempty"`
-	Found                 bool   `json:"found"`
-	NotLoggedIn           bool   `json:"not_logged_in,omitempty"`
-	UnsupportedLocation   bool   `json:"unsupported_location,omitempty"`
-	SocketBlocked10013    bool   `json:"socket_blocked_10013,omitempty"`
-	Unauthorized401       bool   `json:"unauthorized_401,omitempty"`
-	WebChannelDrops       int    `json:"webchannel_drops,omitempty"`
-	WebChannelUnrecovered int    `json:"webchannel_unrecovered,omitempty"`
-	WebChannelReconnected bool   `json:"webchannel_reconnected,omitempty"`
-	RestartCount          int    `json:"restart_count,omitempty"`
-	LastErrorLine         string `json:"last_error_line,omitempty"`
-	IssueCode             string `json:"issue_code,omitempty"`
-	Summary               string `json:"summary,omitempty"`
-	Suggestion            string `json:"suggestion,omitempty"`
+	Path                      string `json:"path,omitempty"`
+	Found                     bool   `json:"found"`
+	NotLoggedIn               bool   `json:"not_logged_in,omitempty"`
+	UnsupportedLocation       bool   `json:"unsupported_location,omitempty"`
+	AccountLocationRestricted bool   `json:"account_location_restricted,omitempty"`
+	SocketBlocked10013        bool   `json:"socket_blocked_10013,omitempty"`
+	Unauthorized401           bool   `json:"unauthorized_401,omitempty"`
+	NotFound404               bool   `json:"not_found_404,omitempty"`
+	SafetyFiltered            bool   `json:"safety_filtered,omitempty"`
+	Overloaded503             bool   `json:"overloaded_503,omitempty"`
+	Quota429                  bool   `json:"quota_429,omitempty"`
+	ServerError500            bool   `json:"server_error_500,omitempty"`
+	WebChannelDrops           int    `json:"webchannel_drops,omitempty"`
+	WebChannelUnrecovered     int    `json:"webchannel_unrecovered,omitempty"`
+	WebChannelReconnected     bool   `json:"webchannel_reconnected,omitempty"`
+	RestartCount              int    `json:"restart_count,omitempty"`
+	LastErrorLine             string `json:"last_error_line,omitempty"`
+	IssueCode                 string `json:"issue_code,omitempty"`
+	Summary                   string `json:"summary,omitempty"`
+	Suggestion                string `json:"suggestion,omitempty"`
 }
 
 // FindAntigravityLSLogPath returns the first existing Antigravity language_server.log path
@@ -44,30 +50,43 @@ func FindAntigravityLSLogPath() string {
 
 func antigravityLSLogCandidates() []string {
 	home, _ := os.UserHomeDir()
+	appNames := []string{"Antigravity", "Antigravity IDE"}
 	switch runtime.GOOS {
 	case "darwin":
 		if home == "" {
 			return nil
 		}
-		return []string{
-			filepath.Join(home, "Library", "Logs", "Antigravity", "language_server.log"),
+		var out []string
+		for _, appName := range appNames {
+			out = append(out, filepath.Join(home, "Library", "Logs", appName, "language_server.log"))
 		}
+		return out
 	case "windows":
 		var out []string
+		var bases []string
 		if appData := os.Getenv("APPDATA"); appData != "" {
-			out = append(out, filepath.Join(appData, "Antigravity", "logs", "language_server.log"))
+			bases = append(bases, appData)
+		} else if home != "" {
+			bases = append(bases, filepath.Join(home, "AppData", "Roaming"))
 		}
 		if localAppData := os.Getenv("LOCALAPPDATA"); localAppData != "" {
-			out = append(out, filepath.Join(localAppData, "Antigravity", "logs", "language_server.log"))
+			bases = append(bases, localAppData)
+		}
+		for _, base := range bases {
+			for _, appName := range appNames {
+				out = append(out, filepath.Join(base, appName, "logs", "language_server.log"))
+			}
 		}
 		return out
 	default:
 		if home == "" {
 			return nil
 		}
-		return []string{
-			filepath.Join(home, ".config", "Antigravity", "logs", "language_server.log"),
+		var out []string
+		for _, appName := range appNames {
+			out = append(out, filepath.Join(home, ".config", appName, "logs", "language_server.log"))
 		}
+		return out
 	}
 }
 
@@ -168,97 +187,4 @@ func ReadAppendedAntigravityLSLog(path string, offset *int64) ([]string, error) 
 		return nil, nil
 	}
 	return strings.Split(text, "\n"), nil
-}
-
-// AnalyzeAntigravityLSLog inspects recent language_server.log lines for auth, region,
-// Windows WFP 10013, and restart issues.
-func AnalyzeAntigravityLSLog(lines []string) LSLogSummary {
-	var out LSLogSummary
-	if len(lines) == 0 {
-		out.Summary = "No recent language_server.log entries"
-		return out
-	}
-	out.Found = true
-	var notLoggedInLine, unauthorizedLine, modelNotFoundLine string
-
-	for _, raw := range lines {
-		line := strings.TrimSpace(raw)
-		lower := strings.ToLower(line)
-		switch {
-		case strings.Contains(lower, "you are not logged into antigravity") ||
-			strings.Contains(lower, "[auth-status] rpc=has_auth_token has_token=false"):
-			out.NotLoggedIn = true
-			notLoggedInLine = line
-		case strings.Contains(lower, "auth succeeded, refreshing features and managers") ||
-			(strings.Contains(lower, "[auth-login]") && strings.Contains(lower, "outcome=success")):
-			out.NotLoggedIn = false
-			out.Unauthorized401 = false
-			notLoggedInLine, unauthorizedLine, modelNotFoundLine = "", "", ""
-		case strings.Contains(lower, "unknown model key") && strings.Contains(lower, "model not found"):
-			modelNotFoundLine = line
-		case strings.Contains(lower, "unsupported_location") ||
-			strings.Contains(lower, "location is not supported") ||
-			strings.Contains(lower, "region is not supported"):
-			out.UnsupportedLocation = true
-			out.LastErrorLine = line
-		case !strings.Contains(lower, "proxyconnect") &&
-			strings.Contains(lower, "dial tcp ") &&
-			(strings.Contains(lower, "forbidden by its access permissions") ||
-				(strings.Contains(lower, "connectex:") && strings.Contains(lower, "10013"))):
-			out.SocketBlocked10013 = true
-			out.LastErrorLine = line
-		case strings.Contains(lower, "invalid_grant") ||
-			(strings.Contains(lower, "http 401") || strings.Contains(lower, "status 401")):
-			out.Unauthorized401 = true
-			unauthorizedLine = line
-		case strings.Contains(lower, "webchannel: xmlhttp bad status 0") ||
-			strings.Contains(lower, "webchannel error callback triggered") ||
-			strings.Contains(lower, "unhealthy webchannel disconnect"):
-			out.WebChannelDrops++
-			out.WebChannelUnrecovered++
-			out.WebChannelReconnected = false
-			out.LastErrorLine = line
-		case strings.Contains(lower, "connection status: connected"):
-			out.WebChannelUnrecovered = 0
-			out.WebChannelReconnected = true
-		case strings.Contains(lower, "shutting down language server"):
-			out.RestartCount++
-		}
-	}
-
-	switch {
-	case out.UnsupportedLocation:
-		out.IssueCode = "UNSUPPORTED_LOCATION"
-		out.Summary = "Antigravity language_server reported UNSUPPORTED_LOCATION"
-		out.Suggestion = "Switch to a supported VPN node and ensure Antigravity is launched through AgyConnect's MITM proxy."
-	case out.SocketBlocked10013:
-		out.IssueCode = "SOCKET_ACCESS_DENIED"
-		out.Summary = "Windows WFP/firewall blocked direct outbound socket (error 10013)"
-		out.Suggestion = "Check Windows Firewall or conflicting VPN/security software, and route Antigravity via AgyConnect."
-	case out.NotLoggedIn:
-		out.IssueCode = "AUTH_NOT_LOGGED_IN"
-		out.LastErrorLine = notLoggedInLine
-		out.Summary = "Antigravity's language server reported that it had no active sign-in token"
-		if modelNotFoundLine != "" {
-			out.Summary += ". An agent request also referenced an unavailable model."
-		}
-		out.Suggestion = "Sign in through Antigravity and retry with a model available for that account."
-	case out.Unauthorized401:
-		out.IssueCode = "AUTH_INVALID_OR_EXPIRED"
-		out.LastErrorLine = unauthorizedLine
-		out.Summary = "Antigravity language_server received 401 / invalid_grant auth errors"
-		out.Suggestion = "Sign in again through Antigravity to validate the session."
-	case modelNotFoundLine != "":
-		out.IssueCode = "MODEL_NOT_FOUND"
-		out.LastErrorLine = modelNotFoundLine
-		out.Summary = "Antigravity's language server could not resolve the selected model"
-		out.Suggestion = "Select an available model in Antigravity and retry."
-	case out.WebChannelUnrecovered > 0:
-		out.IssueCode = "WEBCHANNEL_DISCONNECT"
-		out.Summary = "Antigravity WebChannel stream dropped (XMLHTTP Bad status 0)"
-		out.Suggestion = "Usually caused by VPN/TUN connection drops (e.g. NordVPN) or a stale session; switch/refresh account or check VPN stability."
-	default:
-		out.Summary = "No critical errors detected in recent language_server.log"
-	}
-	return out
 }

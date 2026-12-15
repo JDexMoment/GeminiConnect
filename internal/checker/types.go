@@ -26,19 +26,36 @@ var AntigravityProbes = []ProbeEndpoint{
 	{Name: "ag-updater", Method: "GET", URL: "https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/", ExpectedStatus: 200},
 }
 
-// GeminiAndAIStudioHosts lists Gemini Web, Gemini Desktop, AI Studio, and NotebookLM hosts
-// required for full regional bypass routing.
+// AntigravitySupportHosts lists auxiliary Antigravity backend endpoints routed alongside CloudCode.
+var AntigravitySupportHosts = []string{
+	"aicode.googleapis.com",
+}
+
+// GeminiAndAIStudioHosts lists Gemini Web, Gemini Desktop, AI Studio, NotebookLM,
+// Jules, DeepMind, and supporting Google font hosts required for full regional bypass routing.
 var GeminiAndAIStudioHosts = []string{
 	"gemini.google.com",
 	"gemini.google",
 	"gemini.gstatic.com",
+	"fonts.gstatic.com",
+	"bard.google.com",
+	"generativeai.google",
 	"aistudio.google.com",
+	"ai.studio",
+	"ai.google.dev",
 	"makersuite.google.com",
 	"alkalimakersuite-pa.clients6.google.com",
 	"aisandbox-pa.googleapis.com",
 	"waa-pa.clients6.google.com",
 	"generativelanguage.googleapis.com",
 	"notebooklm.google.com",
+	"notebooklm.google",
+	"jules.google.com",
+	"jules.google",
+	"deepmind.com",
+	"deepmind.google",
+	"aiplatform.googleapis.com",
+	"s-aiplatform.googleapis.com",
 	"ogads-pa.clients6.google.com",
 	"signaler-pa.clients6.google.com",
 	"geminiweb-pa.clients6.google.com",

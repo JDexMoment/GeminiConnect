@@ -88,6 +88,20 @@ func RunDiagnosticsWithPort(paths *config.Paths, preferredPort, knownPort int) [
 		Code:    "CONFLICTING_UNLOCKER",
 	})
 
+	foreignSettings := DetectForeignAntigravitySettingsProxy(preferredPort, port)
+	settingsOK := foreignSettings == nil
+	settingsSummary := "none"
+	if foreignSettings != nil {
+		settingsSummary = fmt.Sprintf("http.proxy=%s in %s", foreignSettings.Value, foreignSettings.Path)
+	}
+	checks = append(checks, DiagnosticCheck{
+		Name:    "antigravity_settings_proxy",
+		OK:      settingsOK,
+		Summary: settingsSummary,
+		Code:    "FOREIGN_SETTINGS_PROXY",
+		Hint:    "Remove or clear http.proxy in Antigravity settings.json so it does not override AgyConnect's proxy.",
+	})
+
 	tunIP := netutil.DetectTUNConflict()
 	vpnState, _ := vpn.LoadVPNState(paths)
 	vpnRT, _ := vpn.LoadVPNRuntime(paths)

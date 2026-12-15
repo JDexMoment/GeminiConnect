@@ -31,9 +31,9 @@ type mockNotifier struct {
 	blocked   atomic.Int32
 }
 
-func (m *mockNotifier) NoteSuccess()        { m.successes.Add(1) }
-func (m *mockNotifier) NoteFailure(string)  { m.failures.Add(1) }
-func (m *mockNotifier) NoteBlocked(string)  { m.blocked.Add(1) }
+func (m *mockNotifier) NoteSuccess()       { m.successes.Add(1) }
+func (m *mockNotifier) NoteFailure(string) { m.failures.Add(1) }
+func (m *mockNotifier) NoteBlocked(string) { m.blocked.Add(1) }
 
 type mockControl struct{}
 
@@ -433,8 +433,20 @@ func TestIsGoogleOrCloudCodeHost_IncludesGeminiTLD(t *testing.T) {
 		{"gemini.google.", true},
 		{"gemini.google.com", true},
 		{"aisandbox-pa.googleapis.com", true},
+		{"aicode.googleapis.com", true},
+		{"aiplatform.googleapis.com", true},
+		{"s-aiplatform.googleapis.com", true},
+		{"fonts.gstatic.com", true},
 		{"geminiweb-pa.clients6.google.com", true},
 		{"alkalimakersuite-pa.clients6.google.com", true},
+		{"ai.studio", true},
+		{"ai.google.dev", true},
+		{"generativeai.google", true},
+		{"notebooklm.google", true},
+		{"jules.google", true},
+		{"jules.google.com", true},
+		{"deepmind.com", true},
+		{"deepmind.google", true},
 		{"example.com", false},
 	}
 	for _, tc := range cases {
