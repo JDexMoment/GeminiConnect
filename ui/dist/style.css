@@ -1750,6 +1750,10 @@ html.light .acct-table tbody tr:hover { background: rgba(232, 240, 233, 0.6); }
 }
 
 .acct-btn-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   padding: 5px 14px;
   border-radius: 10px;
   background: var(--surface-high);
@@ -1760,16 +1764,30 @@ html.light .acct-table tbody tr:hover { background: rgba(232, 240, 233, 0.6); }
   line-height: 16px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out;
+  transition: background-color 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out, opacity 120ms ease-out;
 }
-.acct-btn-switch:hover {
+.acct-btn-switch:hover:not(:disabled) {
   background: var(--surface-highest);
+}
+.acct-btn-switch:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 .acct-btn-switch.is-active {
   background: linear-gradient(90deg, var(--primary), var(--neon-mint));
   color: var(--on-primary);
   border-color: transparent;
   box-shadow: 0 4px 12px rgba(78, 222, 163, 0.22);
+}
+.acct-btn-switch.is-active:disabled {
+  opacity: 0.85;
+}
+.acct-btn-switch.is-switching {
+  opacity: 1;
+  cursor: wait;
+  background: rgba(78, 222, 163, 0.14);
+  border-color: rgba(78, 222, 163, 0.45);
+  color: var(--primary);
 }
 
 .acct-btn-delete {
@@ -3024,6 +3042,10 @@ html.light .dash-acct-row {
   white-space: nowrap;
 }
 .dash-acct-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   padding: 6px 16px;
   border-radius: 10px;
   background: var(--surface-high);
@@ -3034,16 +3056,39 @@ html.light .dash-acct-row {
   font-weight: 600;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 120ms ease-out;
+  transition: background-color 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out, opacity 120ms ease-out;
 }
-.dash-acct-btn:hover {
+.dash-acct-btn:hover:not(:disabled) {
   background: var(--surface-highest);
+}
+.dash-acct-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 .dash-acct-btn.is-active {
   background: linear-gradient(90deg, var(--primary), var(--neon-mint));
   color: var(--on-primary);
   border-color: transparent;
   box-shadow: 0 4px 12px rgba(78, 222, 163, 0.22);
+}
+.dash-acct-btn.is-active:disabled {
+  opacity: 0.85;
+}
+.dash-acct-btn.is-switching {
+  opacity: 1;
+  cursor: wait;
+  background: rgba(78, 222, 163, 0.14);
+  border-color: rgba(78, 222, 163, 0.45);
+  color: var(--primary);
+}
+.acct-btn-spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(78, 222, 163, 0.28);
+  border-top-color: var(--primary);
+  border-radius: 9999px;
+  animation: agy-spin 0.75s linear infinite;
+  flex-shrink: 0;
 }
 
 .dash-empty-acct {

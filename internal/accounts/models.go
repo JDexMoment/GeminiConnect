@@ -82,6 +82,7 @@ type QuotaSnapshot struct {
 	Project             string       `json:"project,omitempty"`
 	Groups              []QuotaGroup `json:"groups,omitempty"`
 	Error               string       `json:"error,omitempty"`
+	RefreshError        string       `json:"refresh_error,omitempty"`
 	ReauthReq           bool         `json:"reauth_required,omitempty"`
 	VerificationWarning bool         `json:"verification_warning,omitempty"`
 }

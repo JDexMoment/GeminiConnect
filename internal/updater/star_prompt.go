@@ -2,6 +2,8 @@ package updater
 
 import (
 	"encoding/json"
+	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sync"
@@ -11,8 +13,14 @@ import (
 )
 
 const (
-	// StarPromptDelay is the 2-day usage threshold before showing the one-time star prompt.
+	// StarPromptDelay is the 2-day usage threshold before showing the star prompt.
 	StarPromptDelay = 2 * 24 * time.Hour
+
+	// StarPromptSnoozeDelay is the cooldown after clicking "Later" before showing the prompt again.
+	StarPromptSnoozeDelay = 5 * 24 * time.Hour
+
+	// StarPromptMaxSnoozes caps how many times "Later" can defer the prompt before retiring it.
+	StarPromptMaxSnoozes = 3
 
 	// TelegramGroupURL is the official AgyConnect Telegram community link.
 	TelegramGroupURL = "https://t.me/+oaiLS5lL1bk3OTk0"
@@ -23,12 +31,14 @@ func GitHubRepoURL() string {
 	return "https://github.com/" + config.DefaultRepo
 }
 
-// StarPromptState persists the first-seen timestamp and completion state in star_prompt.json.
+// StarPromptState persists the first-seen timestamp, snooze state, and completion state in star_prompt.json.
 type StarPromptState struct {
-	FirstSeenAt float64 `json:"first_seen_at"`
-	Completed   bool    `json:"completed"`
-	Action      string  `json:"action,omitempty"`
-	CompletedAt float64 `json:"completed_at,omitempty"`
+	FirstSeenAt  float64 `json:"first_seen_at"`
+	Completed    bool    `json:"completed"`
+	Action       string  `json:"action,omitempty"`
+	CompletedAt  float64 `json:"completed_at,omitempty"`
+	SnoozedUntil float64 `json:"snoozed_until,omitempty"`
+	SnoozeCount  int     `json:"snooze_count,omitempty"`
 }
 
 func starPromptPath(paths *config.Paths) string {
@@ -66,8 +76,8 @@ func saveStarPromptState(path string, state StarPromptState) error {
 	return config.AtomicWriteFile(path, data, 0o600)
 }
 
-// ShouldShowStarPrompt reports whether the one-time star prompt should be shown
-// (true once 2 days have elapsed since first_seen_at, until completed).
+// ShouldShowStarPrompt reports whether the star prompt should be shown
+// (true once 2 days have elapsed since first_seen_at, not snoozed, and not completed).
 func ShouldShowStarPrompt(paths *config.Paths, now time.Time) bool {
 	starPromptMu.Lock()
 	defer starPromptMu.Unlock()
@@ -86,10 +96,13 @@ func ShouldShowStarPrompt(paths *config.Paths, now time.Time) bool {
 		_ = saveStarPromptState(path, state)
 		return false
 	}
+	if state.SnoozedUntil > 0 && nowSec < state.SnoozedUntil {
+		return false
+	}
 	return (nowSec - state.FirstSeenAt) >= StarPromptDelay.Seconds()
 }
 
-// MarkStarPromptCompleted records that the user acted on or dismissed the star prompt.
+// MarkStarPromptCompleted records that the user acted on, snoozed ("later"), or dismissed the star prompt.
 func MarkStarPromptCompleted(paths *config.Paths, action string, now time.Time) error {
 	starPromptMu.Lock()
 	defer starPromptMu.Unlock()
@@ -103,10 +116,27 @@ func MarkStarPromptCompleted(paths *config.Paths, action string, now time.Time) 
 		state.FirstSeenAt = nowSec
 	}
 	if action == "" {
-		action = "dismissed"
+		action = "later"
+	}
+	state.Action = action
+	if action == "later" && state.SnoozeCount < StarPromptMaxSnoozes {
+		state.SnoozeCount++
+		state.SnoozedUntil = nowSec + StarPromptSnoozeDelay.Seconds()
+		state.Completed = false
+		return saveStarPromptState(path, state)
 	}
 	state.Completed = true
-	state.Action = action
 	state.CompletedAt = nowSec
 	return saveStarPromptState(path, state)
+}
+
+// MaybePrintCLIStarHint prints a subtle, snooze-gated GitHub star reminder for CLI/headless users
+// when ShouldShowStarPrompt is true, and records a "later" snooze so it is not repeated every run.
+func MaybePrintCLIStarHint(paths *config.Paths, w io.Writer, now time.Time) bool {
+	if w == nil || !ShouldShowStarPrompt(paths, now) {
+		return false
+	}
+	_, _ = fmt.Fprintf(w, "\n⭐ Enjoying AgyConnect? Support the project with a GitHub Star: %s\n", GitHubRepoURL())
+	_ = MarkStarPromptCompleted(paths, "later", now)
+	return true
 }

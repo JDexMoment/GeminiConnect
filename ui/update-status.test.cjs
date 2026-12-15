@@ -62,15 +62,21 @@ test("an available release is visible in the header before staging finishes", ()
 
 test("the header shows readiness only after the staging operation verifies the download", async () => {
   let finishDownload;
+  let statusRequested;
   const completed = new Promise((resolve) => { finishDownload = resolve; });
+  const pollingStarted = new Promise((resolve) => { statusRequested = resolve; });
   const { ctx, get } = dashboard(async (url) => {
     if (url === "/api/update/stage") return { operation_id: "download-1", state: "downloading" };
-    if (url === "/api/update/status") return completed;
+    if (url === "/api/update/status") {
+      statusRequested();
+      return completed;
+    }
     throw new Error(`Unexpected request: ${url}`);
   });
   const result = { status: "ok", update_available: true, asset_url: "test-binary" };
   ctx.renderUpdateResult(result, false);
   const staging = ctx.stageUpdateInBackground(result);
+  await pollingStarted;
   assert.equal(get("btn-topbar-update").disabled, true);
   assert.equal(get("btn-topbar-update-text").textContent, "topbar.updateAvailable");
   finishDownload({ operation_id: "download-1", state: "completed", sha256_verified: true });

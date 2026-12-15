@@ -627,3 +627,299 @@ func TestWriteBackTokenSource_PreservesFormats(t *testing.T) {
 		t.Fatalf("expected go-keyring-base64 preserved in DB even with surrounding spaces, got %q", st.DBs[dbKey]["google.google-antigravity"])
 	}
 }
+
+func TestFetchQuota_PrefersFreshestAccessTokenAndFallsBackOn401(t *testing.T) {
+	now := time.Date(2026, 12, 15, 6, 0, 0, 0, time.UTC)
+	cloudSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		auth := r.Header.Get("Authorization")
+		if auth != "Bearer fresh-db-token" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		switch {
+		case strings.HasSuffix(r.URL.Path, "loadCodeAssist"):
+			_ = json.NewEncoder(w).Encode(map[string]any{"cloudaicompanionProject": "proj-fresh"})
+		case strings.HasSuffix(r.URL.Path, "retrieveUserQuotaSummary"):
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"groups": []any{map[string]any{
+					"buckets": []any{map[string]any{"bucketId": "gemini-weekly", "window": "weekly", "remainingFraction": 0.42, "resetTime": "2026-12-20T00:00:00Z"}},
+				}},
+			})
+		default:
+			_ = json.NewEncoder(w).Encode(map[string]any{"models": map[string]any{}})
+		}
+	}))
+	defer cloudSrv.Close()
+
+	client := &QuotaClient{
+		HTTP:         cloudSrv.Client(),
+		CloudCodeURL: cloudSrv.URL + "/v1internal:",
+		GCPCloudURL:  cloudSrv.URL + "/v1internal:",
+		Now:          func() time.Time { return now },
+	}
+
+	// Case 1: cliToken has no expiry (priority 0) while DB has a valid expiry -> picks DB first.
+	st1 := LiveState{
+		Files: map[string]string{
+			"cliToken": `{"access_token":"stale-no-expiry","refresh_token":"rt-1","client_id":"cid-1"}`,
+		},
+		DBs: map[string]map[string]string{
+			"globalStorage/state.vscdb": {
+				"antigravityUnifiedStateSync.oauthToken": `{"access_token":"fresh-db-token","expiry":"` + now.Add(30*time.Minute).Format(time.RFC3339) + `"}`,
+			},
+		},
+	}
+	snap1, _ := client.fetchQuotaForState(context.Background(), &st1, func() bool { return false })
+	if snap1.Error != "" || len(snap1.Groups) != 1 || snap1.Groups[0].Buckets[0].RemainingPercent != 42 {
+		t.Fatalf("expected fresh DB token to be chosen while refresh disabled, got %+v", snap1)
+	}
+
+	// Case 2: first candidate has valid-looking expiry but returns 401 -> falls back to second candidate.
+	st2 := LiveState{
+		Keyring: encodeTestKeyring(t, map[string]any{
+			"access_token":  "revoked-access",
+			"refresh_token": "rt-2",
+			"client_id":     "cid-2",
+			"expiry":        now.Add(50 * time.Minute).Format(time.RFC3339),
+		}),
+		DBs: map[string]map[string]string{
+			"globalStorage/state.vscdb": {
+				"antigravityUnifiedStateSync.oauthToken": `{"access_token":"fresh-db-token","expiry":"` + now.Add(40*time.Minute).Format(time.RFC3339) + `"}`,
+			},
+		},
+	}
+	snap2, _ := client.fetchQuotaForState(context.Background(), &st2, func() bool { return false })
+	if snap2.Error != "" || len(snap2.Groups) != 1 || snap2.Groups[0].Buckets[0].RemainingPercent != 42 {
+		t.Fatalf("expected 401 fallback to second access token candidate, got %+v", snap2)
+	}
+}
+
+func TestParseTokenExpiry_FormatsAndSecondsVsMillis(t *testing.T) {
+	ts := time.Date(2026, 12, 15, 7, 30, 0, 0, time.UTC)
+	if got, ok := parseTokenExpiry(map[string]any{"expires_at": ts.Format(time.RFC3339Nano)}); !ok || !got.Equal(ts) {
+		t.Fatalf("expires_at = (%v, %v), want %v", got, ok, ts)
+	}
+	if got, ok := parseTokenExpiry(map[string]any{"expiry_date": float64(ts.Unix())}); !ok || !got.Equal(ts) {
+		t.Fatalf("expiry_date seconds = (%v, %v), want %v", got, ok, ts)
+	}
+	if got, ok := parseTokenExpiry(map[string]any{"expiryDate": float64(ts.UnixMilli())}); !ok || !got.Equal(ts) {
+		t.Fatalf("expiryDate millis = (%v, %v), want %v", got, ok, ts)
+	}
+}
+
+func TestRefreshAllQuotas_RefreshesNonActiveAndMarksCachedRefreshError(t *testing.T) {
+	kr := &memKeyring{available: true}
+	mgr, _, _ := setupTestEnv(t, kr)
+	app := &mockApp{running: true}
+	mgr.App = app
+	ctx := context.Background()
+
+	// Seed non-active profile with expired access_token and stale cached 90% quota.
+	otherProf := &Profile{
+		SchemaVersion: SchemaVersion,
+		Name:          "other",
+		Email:         "other@example.com",
+		Fingerprint:   "fp-other",
+		SavedAt:       time.Now().UTC().Format(time.RFC3339),
+		State: LiveState{
+			Keyring: encodeTestKeyring(t, map[string]any{
+				"access_token":  "expired-other",
+				"refresh_token": "rt-other",
+				"client_id":     "cid-test",
+				"expiry":        "2020-01-01T00:00:00Z",
+				"email":         "other@example.com",
+			}),
+		},
+		Quota: &QuotaSnapshot{
+			ObservedAt: time.Now().Add(-2 * time.Hour).UTC().Format(time.RFC3339),
+			Groups: []QuotaGroup{{
+				ID:      "gemini",
+				Name:    "Gemini",
+				Buckets: []QuotaBucket{{ID: "gemini-weekly", Window: "weekly", RemainingPercent: 90, RemainingFraction: 0.9}},
+			}},
+		},
+	}
+	if err := mgr.saveProfile(otherProf); err != nil {
+		t.Fatal(err)
+	}
+
+	// Seed active profile with expired access_token and cached 80% quota.
+	activeCred := encodeTestKeyring(t, map[string]any{
+		"access_token":  "expired-active",
+		"refresh_token": "rt-active",
+		"client_id":     "cid-test",
+		"expiry":        "2020-01-01T00:00:00Z",
+		"email":         "active@example.com",
+	})
+	if err := kr.Write(activeCred); err != nil {
+		t.Fatal(err)
+	}
+	activeProf, err := mgr.SaveCurrentAccount(ctx, "active")
+	if err != nil {
+		t.Fatal(err)
+	}
+	activeProf.Quota = &QuotaSnapshot{
+		ObservedAt: time.Now().Add(-2 * time.Hour).UTC().Format(time.RFC3339),
+		Groups: []QuotaGroup{{
+			ID:      "gemini",
+			Name:    "Gemini",
+			Buckets: []QuotaBucket{{ID: "gemini-weekly", Window: "weekly", RemainingPercent: 80, RemainingFraction: 0.8}},
+		}},
+	}
+	if err := mgr.saveProfile(activeProf); err != nil {
+		t.Fatal(err)
+	}
+
+	oauthSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if err := r.ParseForm(); err != nil {
+			t.Fatal(err)
+		}
+		rt := r.Form.Get("refresh_token")
+		if rt == "rt-other" {
+			lockCtx, cancel := context.WithTimeout(ctx, 80*time.Millisecond)
+			defer cancel()
+			if unlock, err := AcquireSwitchLock(lockCtx, mgr.Paths.AccountsDir()); err == nil {
+				unlock()
+				t.Error("switch lock not held during inactive OAuth renewal")
+			} else if lockCtx.Err() == nil {
+				t.Error(err)
+			}
+		}
+		if rt == "rt-active" && app.IsRunning() {
+			t.Fatalf("unexpected OAuth refresh for active account while app is running")
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"access_token": "fresh-" + rt,
+			"expires_in":   3600,
+		})
+	}))
+	defer oauthSrv.Close()
+
+	cloudSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		pct := 0.30
+		if r.Header.Get("Authorization") == "Bearer fresh-rt-active" {
+			pct = 0.40
+		}
+		switch {
+		case strings.HasSuffix(r.URL.Path, "loadCodeAssist"):
+			_ = json.NewEncoder(w).Encode(map[string]any{"cloudaicompanionProject": "proj-1"})
+		case strings.HasSuffix(r.URL.Path, "retrieveUserQuotaSummary"):
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"groups": []any{map[string]any{
+					"buckets": []any{map[string]any{"bucketId": "gemini-weekly", "window": "weekly", "remainingFraction": pct, "resetTime": "2099-01-01T00:00:00Z"}},
+				}},
+			})
+		default:
+			_ = json.NewEncoder(w).Encode(map[string]any{"models": map[string]any{}})
+		}
+	}))
+	defer cloudSrv.Close()
+
+	qc := &QuotaClient{
+		HTTP:         oauthSrv.Client(),
+		OAuthURL:     oauthSrv.URL,
+		CloudCodeURL: cloudSrv.URL + "/v1internal:",
+		GCPCloudURL:  cloudSrv.URL + "/v1internal:",
+	}
+
+	_, summaries, err := mgr.RefreshAllQuotas(ctx, qc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	byName := map[string]AccountSummary{}
+	for _, s := range summaries {
+		byName[s.Name] = s
+	}
+	// Non-active profile must have updated to 30% with no refresh error even while Antigravity is running.
+	if got := byName["other"].Quota; got == nil || got.RefreshError != "" || len(got.Groups) != 1 || got.Groups[0].Buckets[0].RemainingPercent != 30 {
+		t.Fatalf("expected non-active profile updated to 30%%, got %+v", got)
+	}
+	// Active profile must keep cached 80% AND surface RefreshError so the UI knows it was deferred.
+	if got := byName["active"].Quota; got == nil || !IsQuotaRefreshDeferred(got.RefreshError) || len(got.Groups) != 1 || got.Groups[0].Buckets[0].RemainingPercent != 80 {
+		t.Fatalf("expected active profile cached 80%% with deferred RefreshError, got %+v", got)
+	}
+
+	// Once Antigravity closes, RefreshStaleQuotas retries the deferred active profile and clears RefreshError.
+	app.running = false
+	_, summaries2, err := mgr.RefreshStaleQuotas(ctx, qc, 60*time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range summaries2 {
+		byName[s.Name] = s
+	}
+	if got := byName["active"].Quota; got == nil || got.RefreshError != "" || len(got.Groups) != 1 || got.Groups[0].Buckets[0].RemainingPercent != 40 {
+		t.Fatalf("expected active profile updated to 40%% after app stopped, got %+v", got)
+	}
+}
+
+func TestQuotaRefreshFailureAfterUnauthorizedPreservesCache(t *testing.T) {
+	kr := &memKeyring{available: true}
+	mgr, _, _ := setupTestEnv(t, kr)
+	mgr.App = &mockApp{}
+	ctx := context.Background()
+	if err := kr.Write(encodeTestKeyring(t, map[string]any{"email": "a@example.com", "access_token": "old", "refresh_token": "rt", "client_id": "test"})); err != nil {
+		t.Fatal(err)
+	}
+	p, err := mgr.SaveCurrentAccount(ctx, "a")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.Quota = &QuotaSnapshot{Groups: []QuotaGroup{{ID: "gemini"}}}
+	if err = mgr.saveProfile(p); err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/oauth" {
+			w.WriteHeader(503)
+			return
+		}
+		w.WriteHeader(401)
+	}))
+	defer srv.Close()
+	qc := &QuotaClient{HTTP: srv.Client(), OAuthURL: srv.URL + "/oauth", CloudCodeURL: srv.URL + "/cloud:", GCPCloudURL: srv.URL + "/cloud:"}
+	_, list, err := mgr.RefreshAllQuotas(ctx, qc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if q := list[0].Quota; q.ReauthReq || len(q.Groups) != 1 || !strings.Contains(q.RefreshError, "503") {
+		t.Fatalf("expected cached quota and transient 503: %+v", q)
+	}
+}
+
+func TestInactiveQuotaRechecksOwnershipAfterSwitch(t *testing.T) {
+	kr := &memKeyring{available: true}
+	mgr, _, _ := setupTestEnv(t, kr)
+	mgr.App = &mockApp{running: true}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	for _, name := range []string{"target", "current"} {
+		if err := kr.Write(encodeTestKeyring(t, map[string]any{"email": name + "@example.com", "access_token": name, "refresh_token": "rt-" + name, "client_id": "test"})); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := mgr.SaveCurrentAccount(ctx, name); err != nil {
+			t.Fatal(err)
+		}
+	}
+	switched := false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/oauth" {
+			t.Error("refreshed the newly active account")
+			w.WriteHeader(400)
+			return
+		}
+		if !switched {
+			if _, err := mgr.SwitchAccount(ctx, "target", true, false); err != nil {
+				t.Error(err)
+			}
+			switched = true
+		}
+		w.WriteHeader(401)
+	}))
+	defer srv.Close()
+	qc := &QuotaClient{HTTP: srv.Client(), OAuthURL: srv.URL + "/oauth", CloudCodeURL: srv.URL + "/cloud:", GCPCloudURL: srv.URL + "/cloud:"}
+	snap, err := mgr.RefreshAccountQuota(ctx, qc, "target")
+	if err != nil || !IsQuotaRefreshDeferred(snap.Error) {
+		t.Fatalf("expected deferred refresh: %+v %v", snap, err)
+	}
+}

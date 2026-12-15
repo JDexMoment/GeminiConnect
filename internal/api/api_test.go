@@ -26,9 +26,12 @@ import (
 	"github.com/javadSharifi/AgyConnect/v2/internal/accounts"
 	"github.com/javadSharifi/AgyConnect/v2/internal/checker"
 	"github.com/javadSharifi/AgyConnect/v2/internal/config"
+	"github.com/javadSharifi/AgyConnect/v2/internal/testutil"
 	"github.com/javadSharifi/AgyConnect/v2/internal/updater"
 	"github.com/javadSharifi/AgyConnect/v2/internal/vpn"
 )
+
+func TestMain(m *testing.M) { testutil.RunWithIsolatedAccounts(m) }
 
 func seedDummyXray(t *testing.T, paths *config.Paths) {
 	t.Helper()
@@ -823,7 +826,7 @@ func TestAccountsSaveAndAddFinishDoNotLeakTokens(t *testing.T) {
 		t.Fatal(err)
 	}
 	locator := accounts.NewStoreLocator(home)
-	mgr, err := accounts.NewManager(paths, locator, nil, nil)
+	mgr, err := accounts.NewManager(paths, locator, noopKeyring{}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

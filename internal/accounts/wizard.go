@@ -20,6 +20,15 @@ func (m *Manager) BeginAddAccount(ctx context.Context, attachProxy bool) error {
 	}
 	defer unlock()
 
+	// Reopening the dialog resumes the existing flow, even if the user
+	// has already signed in and has yet to click Finish.
+	rbPath := filepath.Join(m.Paths.AccountsDir(), pendingAddRollbackFileName)
+	if _, err := m.readEncryptedState(rbPath); err == nil {
+		return nil
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("read pending-add rollback: %w", err)
+	}
+
 	if access := m.CheckStoreAccess(); !access.Accessible {
 		first := access.Issues[0]
 		return fmt.Errorf("cannot access Antigravity profile files (%s): %s", first.Path, first.Error)
@@ -54,17 +63,9 @@ func (m *Manager) BeginAddAccount(ctx context.Context, attachProxy bool) error {
 		}
 	}
 
-	rbPath := filepath.Join(m.Paths.AccountsDir(), pendingAddRollbackFileName)
-	_, rbErr := m.readEncryptedState(rbPath)
-	wroteRollback := errors.Is(rbErr, os.ErrNotExist)
-	if wroteRollback {
-		if err := m.writeEncryptedState(rbPath, prev); err != nil {
-			relaunchIfNeeded()
-			return fmt.Errorf("save pending-add rollback: %w", err)
-		}
-	} else if rbErr != nil {
+	if err := m.writeEncryptedState(rbPath, prev); err != nil {
 		relaunchIfNeeded()
-		return fmt.Errorf("read pending-add rollback: %w", rbErr)
+		return fmt.Errorf("save pending-add rollback: %w", err)
 	}
 
 	restoreAfterFailure := func(cause error, relaunch bool) error {
@@ -74,10 +75,8 @@ func (m *Manager) BeginAddAccount(ctx context.Context, attachProxy bool) error {
 		if err := m.ApplyLiveState(prev, true); err != nil {
 			return errors.Join(cause, fmt.Errorf("restore previous account session: %w", err))
 		}
-		if wroteRollback {
-			if err := os.Remove(rbPath); err != nil && !errors.Is(err, os.ErrNotExist) {
-				return errors.Join(cause, fmt.Errorf("clear pending-add rollback: %w", err))
-			}
+		if err := os.Remove(rbPath); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return errors.Join(cause, fmt.Errorf("clear pending-add rollback: %w", err))
 		}
 		if relaunch {
 			relaunchIfNeeded()

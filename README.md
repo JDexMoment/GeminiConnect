@@ -25,6 +25,8 @@
 > **What is AgyConnect v2?**  
 > **AgyConnect** is a single static Go (`CGO_ENABLED=0`) launcher, selective local proxy, built-in **Xray/V2Ray Anti-DPI VPN**, and **multi-account switcher** for **Google Antigravity** (`agy` CLI & Desktop IDE), **Gemini API**, and **Google AI Studio** on **macOS, Windows, and Linux**. It resolves region & eligibility blocks including `UNSUPPORTED_LOCATION`, `"User location is not supported for the API use"`, `"Your current account is not eligible"`, `HTTP 403`, `400 FAILED_PRECONDITION`, and `Error 1008` without decrypting unrelated HTTPS traffic.
 
+> **If AgyConnect saved you from `UNSUPPORTED_LOCATION`, please give the repo a [⭐ Star on GitHub](https://github.com/javadSharifi/AgyConnect) — it's free and helps other developers find the fix!**
+
 ---
 
 <div align="center">
@@ -336,3 +338,11 @@ make build-all
 - **Security:** Read [SECURITY.md](SECURITY.md) for our security architecture and private vulnerability disclosure process.
 - **Community & Support:** Join our [Telegram Group](https://t.me/+oaiLS5lL1bk3OTk0).
 - **License & Policy:** **All Rights Reserved** — see [LICENSE](LICENSE). Forks/modifications are permitted **only** to contribute back to this official repository via Pull Request; independent forks, redistribution, or renaming/rebranding **AgyConnect** is prohibited.
+
+---
+
+## ⭐ Support & Star History
+
+If **AgyConnect v2** helped you bypass region blocks or manage your Antigravity accounts smoothly, consider giving it a **⭐ Star** on GitHub!
+
+[![Star History Chart](https://api.star-history.com/svg?repos=javadSharifi/AgyConnect&type=Date)](https://www.star-history.com/#javadSharifi/AgyConnect&Date)

@@ -22,7 +22,7 @@ type WatchOptions struct {
 	PollInterval        time.Duration
 	AccountSyncInterval time.Duration
 	OnAccountSync       func(context.Context)
-	// OnWebChannelRecovery rebuilds Antigravity's session after repeated WebChannel drops.
+	// OnWebChannelRecovery reconnects Antigravity without replacing its credentials.
 	OnWebChannelRecovery func(context.Context) error
 }
 
@@ -176,8 +176,7 @@ func hasAccountRollbackMarker(paths *config.Paths) bool {
 	return false
 }
 
-// checkWebChannelRecovery re-applies the active account and relaunches Antigravity
-// when repeated unrecovered WebChannel drops indicate a stale session.
+// checkWebChannelRecovery requests a restart after repeated unrecovered WebChannel drops.
 func checkWebChannelRecovery(ctx context.Context, opts WatchOptions, m *webChannelMonitor) {
 	if opts.OnWebChannelRecovery == nil || IsProxyPaused(opts.Paths) || isAccountOperationActive(opts.Paths) {
 		return
@@ -200,7 +199,7 @@ func checkWebChannelRecovery(ctx context.Context, opts WatchOptions, m *webChann
 	if err := opts.OnWebChannelRecovery(ctx); err != nil {
 		config.DefaultLogger().Log("ERROR", "antigravity", "auto-recovery failed: %v", err)
 	} else {
-		config.DefaultLogger().Log("INFO", "antigravity", "auto-recovery finished; Antigravity relaunched with a fresh session")
+		config.DefaultLogger().Log("INFO", "antigravity", "auto-recovery finished; Antigravity relaunched with its existing session")
 	}
 	m.recovered(now)
 }

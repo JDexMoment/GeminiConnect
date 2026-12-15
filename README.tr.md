@@ -25,6 +25,8 @@
 > **AgyConnect v2 nedir?**  
 > **AgyConnect**, **macOS, Windows ve Linux** için **Google Antigravity** (`agy` CLI ve Masaüstü), **Gemini API** ve **Google AI Studio** üzerinde `UNSUPPORTED_LOCATION`, `"User location is not supported for the API use"`, `HTTP 403`, `400 FAILED_PRECONDITION` ve `Error 1008` bölge kısıtlamalarını çözen; seçici MITM proxy, dahili **Xray/V2Ray Anti-DPI VPN** ve **4-depolu atomik hesap değiştirici** içeren tek ikili Go (`CGO_ENABLED=0`) aracıdır.
 
+> **AgyConnect `UNSUPPORTED_LOCATION` hatasını çözmenize yardımcı olduysa, GitHub'da [⭐ Yıldız (Star)](https://github.com/javadSharifi/AgyConnect) vererek projeyi destekleyebilirsiniz — tamamen ücretsizdir ve diğer geliştiricilerin de çözümü bulmasına yardımcı olur!**
+
 ---
 
 <div align="center">
@@ -331,3 +333,11 @@ make build-all
 - **Güvenlik:** Güvenlik mimarimiz ve gizli güvenlik açığı bildirim süreci için [SECURITY.md](SECURITY.md) dosyasını okuyun.
 - **Topluluk ve Destek:** [Telegram Grubumuza](https://t.me/+oaiLS5lL1bk3OTk0) katılın.
 - **Lisans ve Politika:** **Tüm Hakları Saklıdır** — bkz. [LICENSE](LICENSE). Kod üzerinde değişiklik ve fork yalnızca bu resmi depoya Pull Request ile **katkıda bulunmak** amacıyla yapılabilir; bağımsız fork yayınlamak, yeniden dağıtmak veya **AgyConnect** adını/markasını değiştirmek yasaktır.
+
+---
+
+## ⭐ Destek ve Yıldız Geçmişi (Star History)
+
+**AgyConnect v2** bölge engellerini aşmanıza veya Antigravity hesaplarınızı sorunsuz yönetmenize yardımcı olduysa, GitHub'da **⭐ Star** vererek destek olabilirsiniz!
+
+[![Star History Chart](https://api.star-history.com/svg?repos=javadSharifi/AgyConnect&type=Date)](https://www.star-history.com/#javadSharifi/AgyConnect&Date)

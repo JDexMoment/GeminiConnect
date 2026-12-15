@@ -52,8 +52,22 @@ func (m *Manager) restorePendingSwitchLocked() error {
 		quarantine := fmt.Sprintf("%s.corrupt.%d", path, time.Now().UnixNano())
 		return os.Rename(path, quarantine)
 	}
-	if m.isAppRunning() {
+	if m.App == nil || m.isAppRunning() {
 		return fmt.Errorf("close Antigravity before restoring the previous session")
+	}
+	live, err := m.CaptureLiveStateWithErrors()
+	if err != nil {
+		return fmt.Errorf("check live session before recovery: %w", err)
+	}
+	target := m.installableState(stateWithoutCachedModelStatus(prev))
+	if losesDesktopLogin(live, target) || (stateFingerprint(target) == "" && stateFingerprint(live) != "") {
+		// A stale or incomplete snapshot must not turn a later login into a
+		// sign-out. Keep the original file available for manual recovery.
+		if err := os.Rename(path, fmt.Sprintf("%s.incomplete.%d", path, time.Now().UnixNano())); err != nil {
+			return err
+		}
+		config.DefaultLogger().Log("WARN", "accounts", "incomplete rollback set aside to preserve live sign-in")
+		return nil
 	}
 	if err := m.ApplyLiveState(prev, true); err != nil {
 		return err

@@ -13,6 +13,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/javadSharifi/AgyConnect/v2/internal/accounts"
 	"github.com/javadSharifi/AgyConnect/v2/internal/api"
 	"github.com/javadSharifi/AgyConnect/v2/internal/config"
 	"github.com/javadSharifi/AgyConnect/v2/internal/launcher"
@@ -180,9 +181,16 @@ func runDefaultSession(ctx context.Context, opts *rootOpts, paths *config.Paths,
 		}
 	}()
 
+	// Share the app lifecycle check and quota refresh lock across both UIs.
+	ctrl := &launcher.AppControllerAdapter{Paths: paths, PreferredPort: opts.port, ExePath: exe}
+	mgr, err := accounts.NewManager(paths, nil, nil, ctrl)
+	if err != nil {
+		return false, "", err
+	}
 	newUIServer := func(listenAddr string) (*api.Server, error) {
 		return api.NewServer(api.Options{
 			Paths:         paths,
+			AccountsMgr:   mgr,
 			PreferredPort: opts.port,
 			ListenAddr:    listenAddr,
 			ExePath:       exe,
@@ -224,7 +232,7 @@ func runDefaultSession(ctx context.Context, opts *rootOpts, paths *config.Paths,
 		}
 		signalStartupReady()
 	}
-	runTerminalDashboard(ctx, paths, opts.port, uiURL, shutdownCh)
+	runTerminalDashboard(ctx, paths, opts.port, uiURL, shutdownCh, mgr)
 	restart := wantRestart.Load()
 	closeUISession(srv, paths, opts.port, restart)
 	if restart {

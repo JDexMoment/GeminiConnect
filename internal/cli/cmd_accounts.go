@@ -279,6 +279,9 @@ func formatCompactQuota(q *accounts.QuotaSnapshot) string {
 			parts = append(parts, fmt.Sprintf("%s %s", label, strings.Join(bParts, "/")))
 		}
 	}
+	if q.RefreshError != "" {
+		parts = append(parts, "! cached (refresh failed)")
+	}
 	if q.VerificationWarning {
 		parts = append(parts, "! verify account (no weekly limit)")
 	}
@@ -306,5 +309,8 @@ func printQuotaSnapshot(label string, snap *accounts.QuotaSnapshot) {
 	}
 	if snap.VerificationWarning {
 		fmt.Printf("  ! Warning: no weekly limit detected — account likely requires verification\n")
+	}
+	if snap.RefreshError != "" {
+		fmt.Printf("  ! Cached snapshot (%s); refresh failed: %s\n", snap.ObservedAt, snap.RefreshError)
 	}
 }

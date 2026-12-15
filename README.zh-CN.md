@@ -25,6 +25,8 @@
 > **什么是 AgyConnect v2？**  
 > **AgyConnect** 是一款基于 Go (`CGO_ENABLED=0`) 的单文件工具，支持 **macOS、Windows 与 Linux**，为 **Google Antigravity**（`agy` CLI 与桌面端）、**Gemini API** 及 **Google AI Studio** 提供选择性局部 MITM 代理、内置 **Xray/V2Ray Anti-DPI VPN** 与 **4 存储原子多账号切换器**，可解决 `UNSUPPORTED_LOCATION`、`"User location is not supported for the API use"`、`HTTP 403`、`400 FAILED_PRECONDITION` 与 `Error 1008` 等地区限制问题。
 
+> **如果 AgyConnect 帮您解决了 `UNSUPPORTED_LOCATION` 错误，欢迎在 GitHub 上点个 [⭐ Star](https://github.com/javadSharifi/AgyConnect) 支持我们 — 这完全免费，也能让更多开发者更快找到解决方法！**
+
 ---
 
 <div align="center">
@@ -331,3 +333,11 @@ make build-all
 - **安全说明：** 有关安全架构和漏洞私密披露流程，请阅读 [SECURITY.md](SECURITY.md)。
 - **社区与支持：** 加入我们的 [Telegram 交流群](https://t.me/+oaiLS5lL1bk3OTk0)。
 - **许可协议与政策：** **保留所有权利 (All Rights Reserved)** — 详见 [LICENSE](LICENSE)。**仅允许**以向本官方仓库提交 Pull Request 贡献代码为目的进行 Fork 和修改；禁止独立分支分发或更改 **AgyConnect** 的名称与品牌。
+
+---
+
+## ⭐ 支持项目与 Star 趋势
+
+如果 **AgyConnect v2** 帮您顺利解决了地区限制或更高效地管理 Antigravity 账号，欢迎在 GitHub 上为我们点亮 **⭐ Star**！
+
+[![Star History Chart](https://api.star-history.com/svg?repos=javadSharifi/AgyConnect&type=Date)](https://www.star-history.com/#javadSharifi/AgyConnect&Date)

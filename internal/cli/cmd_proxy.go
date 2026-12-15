@@ -161,6 +161,7 @@ func newUpCmd(opts *rootOpts) *cobra.Command {
 				}
 				fmt.Println("Antigravity launched with proxy attached.")
 			}
+			updater.MaybePrintCLIStarHint(paths, cmd.ErrOrStderr(), time.Now())
 			return nil
 		},
 	}

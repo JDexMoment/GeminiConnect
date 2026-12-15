@@ -2,15 +2,16 @@
   const params = new URLSearchParams(window.location.search);
   let apiToken = params.get("token") || "";
   if (apiToken) {
-    try { localStorage.setItem("agy_api_token", apiToken); } catch {}
-    try { sessionStorage.setItem("agy_api_token", apiToken); } catch {}
+    try { localStorage.removeItem("agy_api_token"); } catch {}
+    try { sessionStorage.removeItem("agy_api_token"); } catch {}
     if (window.history?.replaceState) {
       params.delete("token");
       const qs = params.toString();
-      window.history.replaceState({}, "", window.location.pathname + (qs ? "?" + qs : "") + window.location.hash);
+      const nextState = Object.assign({}, window.history.state || {}, { agyToken: apiToken });
+      window.history.replaceState(nextState, "", window.location.pathname + (qs ? "?" + qs : "") + window.location.hash);
     }
   } else {
-    try { apiToken = localStorage.getItem("agy_api_token") || sessionStorage.getItem("agy_api_token") || ""; } catch {}
+    apiToken = window.history?.state?.agyToken || "";
   }
 
   function t(key, vars) {
@@ -111,12 +112,14 @@
   }
 
   let quotaRefreshInFlight = false;
+  let quotaRefreshPromise = null;
   let lastAutoQuotaAt = (() => {
     try { return Number(sessionStorage.getItem("agy_last_quota_at") || "0") || 0; } catch { return 0; }
   })();
 
   let accountsRenderVersion = 0;
   let accountOpInFlight = false;
+  let switchingAccountName = null;
 
   function setAccountButtonsDisabled(disabled) {
     const saveBtn = document.getElementById("btn-account-save");
@@ -124,6 +127,53 @@
     document.querySelectorAll("[data-acct-switch], [data-acct-del], [data-dash-acct-switch]").forEach((el) => {
       el.disabled = disabled;
     });
+  }
+
+  function renderSwitchButtonMarkup(isActive, isSwitching) {
+    if (isSwitching) {
+      return `<span class="acct-btn-spinner" aria-hidden="true"></span><span>${esc(t("acct.switching"))}</span>`;
+    }
+    return esc(isActive ? t("btn.active") : t("btn.switch"));
+  }
+
+  function syncAccountSwitchButtons() {
+    document.querySelectorAll("[data-acct-switch], [data-dash-acct-switch]").forEach((btn) => {
+      const name = btn.dataset.acctSwitch ?? btn.dataset.dashAcctSwitch;
+      const isActive = btn.classList.contains("is-active");
+      const isSwitching = switchingAccountName !== null && name === switchingAccountName;
+      btn.classList.toggle("is-switching", isSwitching);
+      btn.setAttribute("aria-busy", isSwitching ? "true" : "false");
+      btn.innerHTML = renderSwitchButtonMarkup(isActive, isSwitching);
+    });
+  }
+
+  async function switchAccountProfile(name) {
+    if (!name || accountOpInFlight) return;
+    accountOpInFlight = true;
+    switchingAccountName = name;
+    accountsRenderVersion++;
+    setAccountButtonsDisabled(true);
+    syncAccountSwitchButtons();
+    try {
+      const res = await api("/api/accounts/switch", {
+        method: "POST",
+        body: JSON.stringify({ name, restart: true }),
+      });
+      if (res?.warning) {
+        toast(res.warning, true);
+      } else {
+        toast(t("acct.switched", { name }));
+      }
+      switchingAccountName = null;
+      await refreshAll();
+    } catch (e) {
+      toast(e.message, true);
+    } finally {
+      switchingAccountName = null;
+      accountOpInFlight = false;
+      setAccountButtonsDisabled(false);
+      syncAccountSwitchButtons();
+    }
   }
 
   function formatSavedAt(iso) {
@@ -137,35 +187,67 @@
     }
   }
 
+  function mergeAccountsResponse(prev, res) {
+    const merged = {
+      ...(prev || {}),
+      ...(res || {}),
+      active: res?.active || prev?.active,
+      accounts: res?.accounts || prev?.accounts || [],
+    };
+    if (
+      merged.active?.signed_in &&
+      !merged.active.profile_name &&
+      !merged.active.quota &&
+      prev?.active?.quota &&
+      ((merged.active.fingerprint && merged.active.fingerprint === prev.active.fingerprint) ||
+        (!merged.active.fingerprint && merged.active.email && merged.active.email === prev.active.email))
+    ) {
+      merged.active = { ...merged.active, quota: prev.active.quota };
+    }
+    return merged;
+  }
+
+  function applyAccountsSnapshot(res) {
+    if (!res || (!res.active && !res.accounts)) return null;
+    const merged = mergeAccountsResponse(window.__lastAccounts, res);
+    window.__lastAccounts = merged;
+    writeSessionJSON("agy_cache_accounts", merged);
+    renderAccounts(merged);
+    return merged;
+  }
+
   async function autoRefreshQuota(force = false) {
-    if (quotaRefreshInFlight || accountOpInFlight) return;
+    if (accountOpInFlight) return null;
+    if (quotaRefreshInFlight) {
+      if (!force || !quotaRefreshPromise) return null;
+      await quotaRefreshPromise.catch(() => {});
+      if (accountOpInFlight || quotaRefreshInFlight) return null;
+    }
     const now = Date.now();
-    if (!force && now - lastAutoQuotaAt < 45000) return;
+    if (!force && now - lastAutoQuotaAt < 45000) return null;
     const reqVer = accountsRenderVersion;
     quotaRefreshInFlight = true;
     lastAutoQuotaAt = now;
     try { sessionStorage.setItem("agy_last_quota_at", String(now)); } catch {}
-    try {
-      const res = await api("/api/accounts/quota", {
-        method: "POST",
-        body: JSON.stringify({ if_stale: !force }),
-      });
-      if (reqVer !== accountsRenderVersion || accountOpInFlight) return;
-      if (res && (res.active || res.accounts)) {
-        const merged = {
-          ...(window.__lastAccounts || {}),
-          active: res.active || (window.__lastAccounts && window.__lastAccounts.active),
-          accounts: res.accounts || (window.__lastAccounts && window.__lastAccounts.accounts) || [],
-        };
-        window.__lastAccounts = merged;
-        writeSessionJSON("agy_cache_accounts", merged);
-        renderAccounts(merged);
+    const run = (async () => {
+      try {
+        const res = await api("/api/accounts/quota", {
+          method: "POST",
+          body: JSON.stringify({ if_stale: !force }),
+        });
+        if (reqVer !== accountsRenderVersion || accountOpInFlight) return null;
+        applyAccountsSnapshot(res);
+        return res;
+      } catch {
+        // Silent background refresh; user can still click Refresh Credits explicitly.
+        return null;
+      } finally {
+        quotaRefreshInFlight = false;
+        quotaRefreshPromise = null;
       }
-    } catch {
-      // Silent background refresh; user can still click Refresh Credits explicitly.
-    } finally {
-      quotaRefreshInFlight = false;
-    }
+    })();
+    quotaRefreshPromise = run;
+    return run;
   }
 
   // Tabs
@@ -216,36 +298,47 @@
     }
   }, 4000);
 
-  async function refreshAll() {
+  async function refreshAll(opts = {}) {
+    const forceQuota = Boolean(opts && opts.forceQuota === true);
+    const skipQuota = Boolean(opts && opts.skipQuota === true);
+    const skipAccounts = Boolean(opts && opts.skipAccounts === true);
     const refreshBtn = document.getElementById("btn-refresh");
     if (refreshBtn) {
       refreshBtn.classList.add("is-spinning");
       refreshBtn.disabled = true;
     }
     try {
-      const [st, pool, accts, scanSt] = await Promise.all([
+      const reqs = [
         api("/api/status"),
         api("/api/vpn/pool"),
-        api("/api/accounts"),
+        skipAccounts ? Promise.resolve(null) : api("/api/accounts"),
         api("/api/vpn/scan/status").catch(() => null),
-      ]);
+      ];
+      const [st, pool, accts, scanSt] = await Promise.all(reqs);
       const stopBtn = document.getElementById("btn-scan-stop");
       if (stopBtn && scanSt) {
         stopBtn.classList.toggle("hidden", scanSt.status !== "running");
       }
       window.__lastStatus = st;
       window.__lastPool = pool;
-      window.__lastAccounts = accts;
       writeSessionJSON("agy_cache_status", st);
       writeSessionJSON("agy_cache_pool", pool);
-      writeSessionJSON("agy_cache_accounts", accts);
       renderStatus(st);
       renderPool(pool);
-      renderAccounts(accts);
-      if (accts?.pending_add) {
-        document.getElementById("add-account-modal")?.classList.remove("hidden");
+      if (accts) {
+        applyAccountsSnapshot(accts);
+        if (accts.pending_add) {
+          document.getElementById("add-account-modal")?.classList.remove("hidden");
+        }
       }
-      autoRefreshQuota(false);
+      if (!skipQuota) {
+        const activeTab = document.querySelector(".tab.active")?.dataset?.tab || "";
+        if (forceQuota && (activeTab === "accounts" || activeTab === "dashboard")) {
+          await autoRefreshQuota(true);
+        } else {
+          autoRefreshQuota(false);
+        }
+      }
     } catch (e) {
       toast(t("toast.refreshFailed", { err: e.message }), true);
     } finally {
@@ -269,6 +362,12 @@
 
   function renderStatus(st) {
     evaluateStatusAlerts(st);
+    if (st?.star_prompt && typeof st.star_prompt.show === "boolean") {
+      starPromptEligible = st.star_prompt.show;
+    }
+    if (st?.proxy_healthy && st?.app_attached && (st?.vpn_state?.running || window.__lastIPReport?.status === "ok")) {
+      setTimeout(maybeTriggerStarPrompt, 800);
+    }
     window.__xrayPath = st.xray_path || "";
     window.__xrayInstalled = !!st.xray_installed;
     if (st.xray_install) {
@@ -829,6 +928,7 @@
         dashAcctList.innerHTML = accounts.map((a) => {
           const initial = (a.name || a.email || "?").charAt(0).toUpperCase();
           const dashPills = renderDashQuotaPills(a.quota);
+          const isSwitching = switchingAccountName !== null && a.name === switchingAccountName;
           return `<div class="dash-acct-row">
           <div class="dash-acct-left">
             <div class="dash-acct-avatar ${a.active ? "is-active" : ""}">${esc(initial)}</div>
@@ -841,29 +941,14 @@
               ${dashPills}
             </div>
           </div>
-          <button type="button" class="dash-acct-btn ${a.active ? "is-active" : ""}" data-dash-acct-switch="${esc(a.name)}">${esc(a.active ? t("btn.active") : t("btn.switch"))}</button>
+          <button type="button" class="dash-acct-btn ${a.active ? "is-active" : ""} ${isSwitching ? "is-switching" : ""}" aria-busy="${isSwitching ? "true" : "false"}" data-dash-acct-switch="${esc(a.name)}">${renderSwitchButtonMarkup(a.active, isSwitching)}</button>
         </div>`;
         }).join("");
 
         dashAcctList.querySelectorAll("[data-dash-acct-switch]").forEach((b) => {
           b.addEventListener("click", async () => {
             if (b.classList.contains("is-active") || accountOpInFlight) return;
-            accountOpInFlight = true;
-            accountsRenderVersion++;
-            setAccountButtonsDisabled(true);
-            try {
-              const res = await api("/api/accounts/switch", { method: "POST", body: JSON.stringify({ name: b.dataset.dashAcctSwitch, restart: true }) });
-              if (res?.warning) {
-                toast(res.warning, true);
-              } else {
-                toast(t("acct.switched", { name: b.dataset.dashAcctSwitch }));
-              }
-              await refreshAll();
-            } catch (e) { toast(e.message, true); }
-            finally {
-              accountOpInFlight = false;
-              setAccountButtonsDisabled(false);
-            }
+            await switchAccountProfile(b.dataset.dashAcctSwitch);
           });
         });
       }
@@ -880,6 +965,7 @@
       const tierBadge = (a.quota && a.quota.tier && a.quota.tier.name)
         ? `<span class="acct-tier-mini ${a.quota.tier.paid ? "is-paid" : ""}">${esc(a.quota.tier.name)}</span>`
         : "";
+      const isSwitching = switchingAccountName !== null && a.name === switchingAccountName;
       return `<tr class="${a.active ? "is-active-row" : ""}">
       <td>
         <div class="acct-name-cell">
@@ -898,7 +984,7 @@
       </td>
       <td class="acct-td-right">
         <div class="acct-row-actions">
-          <button type="button" class="acct-btn-switch ${a.active ? "is-active" : ""}" data-acct-switch="${esc(a.name)}">${esc(a.active ? t("btn.active") : t("btn.switch"))}</button>
+          <button type="button" class="acct-btn-switch ${a.active ? "is-active" : ""} ${isSwitching ? "is-switching" : ""}" aria-busy="${isSwitching ? "true" : "false"}" data-acct-switch="${esc(a.name)}">${renderSwitchButtonMarkup(a.active, isSwitching)}</button>
           <button type="button" class="acct-btn-delete" data-acct-del="${esc(a.name)}">${esc(t("btn.delete"))}</button>
         </div>
       </td>
@@ -908,22 +994,7 @@
     tbody.querySelectorAll("[data-acct-switch]").forEach((b) => {
       b.addEventListener("click", async () => {
         if (b.classList.contains("is-active") || accountOpInFlight) return;
-        accountOpInFlight = true;
-        accountsRenderVersion++;
-        setAccountButtonsDisabled(true);
-        try {
-          const res = await api("/api/accounts/switch", { method: "POST", body: JSON.stringify({ name: b.dataset.acctSwitch, restart: true }) });
-          if (res?.warning) {
-            toast(res.warning, true);
-          } else {
-            toast(t("acct.switched", { name: b.dataset.acctSwitch }));
-          }
-          await refreshAll();
-        } catch (e) { toast(e.message, true); }
-        finally {
-          accountOpInFlight = false;
-          setAccountButtonsDisabled(false);
-        }
+        await switchAccountProfile(b.dataset.acctSwitch);
       });
     });
     tbody.querySelectorAll("[data-acct-del]").forEach((b) => {
@@ -945,10 +1016,13 @@
         }
       });
     });
+    if (accountOpInFlight) {
+      setAccountButtonsDisabled(true);
+    }
   }
 
   // Event bindings
-  document.getElementById("btn-refresh").addEventListener("click", refreshAll);
+  document.getElementById("btn-refresh").addEventListener("click", () => refreshAll({ forceQuota: true }));
   document.getElementById("btn-shutdown").addEventListener("click", async () => {
     monitorState.userInitiatedShutdown = true;
     try {
@@ -1027,6 +1101,9 @@
       return;
     }
     const st = res.status || "error";
+    if (st === "ok") {
+      setTimeout(maybeTriggerStarPrompt, 600);
+    }
     if (wizardBtn) wizardBtn.classList.toggle("hidden", window.__dashVpnRunning || isDirectIPClean());
     let badgeCls = "bad";
     let summary = t("probe.connFailed");
@@ -1531,20 +1608,68 @@
       }
     }
   });
+  function quotaRefreshIssue(quota) {
+    if (!quota) return null;
+    const raw = (quota.refresh_error || quota.error || "").trim();
+    if (!raw) return null;
+    const deferred = /OAuth refresh deferred while Antigravity is running/i.test(raw);
+    return {
+      raw,
+      deferred,
+      display: deferred ? t("acct.refreshDeferred") : raw,
+    };
+  }
+
+  function notifyQuotaRefreshOutcome(res) {
+    const snapshots = [];
+    for (const a of (res?.accounts || [])) {
+      if (a?.quota) snapshots.push(a.quota);
+    }
+    if (res?.active?.signed_in && !res.active.profile_name && res.active.quota) {
+      snapshots.push(res.active.quota);
+    }
+    if (snapshots.length === 0) {
+      toast(t("acct.quotaRefreshed"));
+      return;
+    }
+    let failedCount = 0;
+    let deferredCount = 0;
+    for (const q of snapshots) {
+      const issue = quotaRefreshIssue(q);
+      if (issue || q.reauth_required) {
+        failedCount++;
+        if (issue?.deferred) deferredCount++;
+      }
+    }
+    if (failedCount === 0) {
+      toast(t("acct.quotaRefreshed"));
+    } else if (deferredCount === snapshots.length) {
+      toast(t("acct.refreshDeferred"), true);
+    } else if (deferredCount > 0) {
+      toast(t("acct.quotaPartialDeferred"), true);
+    } else {
+      toast(t("acct.quotaSomeFailed"), true);
+    }
+  }
+
   const refreshQuotaBtn = document.getElementById("btn-refresh-quota");
   if (refreshQuotaBtn) {
     refreshQuotaBtn.addEventListener("click", async () => {
+      if (accountOpInFlight) return;
+      const reqVer = accountsRenderVersion;
       refreshQuotaBtn.disabled = true;
       refreshQuotaBtn.textContent = t("acct.refreshingQuota");
       try {
-        await api("/api/accounts/quota", { method: "POST", body: JSON.stringify({}) });
+        const res = await api("/api/accounts/quota", { method: "POST", body: JSON.stringify({}) });
+        if (reqVer !== accountsRenderVersion || accountOpInFlight) return;
         lastAutoQuotaAt = Date.now();
         try { sessionStorage.setItem("agy_last_quota_at", String(lastAutoQuotaAt)); } catch {}
         accountsRenderVersion++;
-        toast(t("acct.quotaRefreshed"));
-        await refreshAll();
+        applyAccountsSnapshot(res);
+        notifyQuotaRefreshOutcome(res);
+        await refreshAll({ skipAccounts: true, skipQuota: true });
       } catch (e) {
-        toast(e.message, true);
+        if (reqVer === accountsRenderVersion && !accountOpInFlight) toast(e.message, true);
       } finally {
         refreshQuotaBtn.disabled = false;
         refreshQuotaBtn.textContent = t("acct.refreshQuota");
@@ -1611,6 +1736,13 @@
         <span class="acct-quota-chip-warn">⚠ ${esc(t("acct.verifyWarning"))}</span>
       </div>`);
     }
+    const issue = quotaRefreshIssue(quota);
+    if (issue) {
+      const label = issue.deferred ? issue.display : t("acct.cachedRefreshFailed", { err: issue.display });
+      chips.push(`<div class="acct-quota-chip is-warn" title="${esc(issue.raw)}">
+        <span class="acct-quota-chip-warn">⚠ ${esc(label)}</span>
+      </div>`);
+    }
     return chips.join("");
   }
 
@@ -1632,6 +1764,11 @@
     if (needsVerificationWarning(quota)) {
       pills.push(`<span class="dash-quota-pill is-warn" title="${esc(t("acct.verifyWarning"))}">⚠ ${esc(t("acct.verifyWarningShort"))}</span>`);
     }
+    const issue = quotaRefreshIssue(quota);
+    if (issue) {
+      const msg = issue.deferred ? issue.display : t("acct.cachedRefreshFailed", { err: issue.display });
+      pills.push(`<span class="dash-quota-pill is-warn" title="${esc(issue.raw)}">⚠ ${esc(msg)}</span>`);
+    }
     if (pills.length === 0) return "";
     return `<div class="dash-quota-pills">${pills.join("")}</div>`;
   }
@@ -1644,9 +1781,8 @@
       return `<span class="acct-quota-err">${esc(t("acct.reauthRequired"))}</span>`;
     }
     if (quota.error && (!quota.groups || quota.groups.length === 0)) {
-      const isDeferred = /OAuth refresh deferred while Antigravity is running/i.test(quota.error);
-      const displayErr = isDeferred ? t("acct.refreshDeferred") : quota.error;
-      return `<span class="acct-quota-err" title="${esc(quota.error)}">${esc(displayErr)}</span>`;
+      const issue = quotaRefreshIssue(quota);
+      return `<span class="acct-quota-err" title="${esc(quota.error)}">${esc(issue ? issue.display : quota.error)}</span>`;
     }
     const rows = [];
     for (const g of (quota.groups || [])) {
@@ -1670,7 +1806,13 @@
     if (needsVerificationWarning(quota)) {
       rows.push(`<div class="acct-quota-warn">⚠ ${esc(t("acct.verifyWarning"))}</div>`);
     }
-    return `<div class="acct-quota-list">${rows.join("")}</div>`;
+    const issue = quotaRefreshIssue(quota);
+    if (issue) {
+      const msg = issue.deferred ? issue.display : t("acct.cachedRefreshFailed", { err: issue.display });
+      rows.push(`<div class="acct-quota-warn" title="${esc(issue.raw)}">⚠ ${esc(msg)}</div>`);
+    }
+    const updatedTip = quota.observed_at ? ` title="${esc(formatSavedAt(quota.observed_at))}"` : "";
+    return `<div class="acct-quota-list"${updatedTip}>${rows.join("")}</div>`;
   }
 
   function formatMB(bytes) {
@@ -2141,8 +2283,17 @@
   });
 
   let starPromptChecked = false;
+  let starPromptEligible = false;
   let starAlreadyConfirming = false;
   let starGithubUrl = "https://github.com/javadSharifi/AgyConnect";
+
+  function maybeTriggerStarPrompt() {
+    if (starPromptChecked || !starPromptEligible) return;
+    const anyOpenModal = document.querySelector(".modal:not(.hidden)");
+    if (anyOpenModal) return;
+    starPromptChecked = true;
+    openStarModal();
+  }
 
   function openStarModal() {
     const modal = document.getElementById("star-support-modal");
@@ -2161,6 +2312,7 @@
   }
 
   async function completeStarPrompt(action) {
+    starPromptEligible = false;
     const modal = document.getElementById("star-support-modal");
     if (modal) modal.classList.add("hidden");
     try {
@@ -2172,8 +2324,8 @@
     maybePromptNotifications();
   }
 
-  document.getElementById("btn-star-close")?.addEventListener("click", () => completeStarPrompt("dismissed"));
-  document.getElementById("btn-star-cancel")?.addEventListener("click", () => completeStarPrompt("dismissed"));
+  document.getElementById("btn-star-close")?.addEventListener("click", () => completeStarPrompt("later"));
+  document.getElementById("btn-star-later")?.addEventListener("click", () => completeStarPrompt("later"));
   document.getElementById("btn-star-already")?.addEventListener("click", async () => {
     if (!starAlreadyConfirming) {
       starAlreadyConfirming = true;
@@ -2692,6 +2844,9 @@
     }
 
     const st = res.status || "error";
+    if (st === "ok") {
+      setTimeout(maybeTriggerStarPrompt, 600);
+    }
     const geo = res.geo || {};
     const isDirty = st === "blocked" || !!geo.is_restricted;
 
@@ -2799,6 +2954,9 @@
 
   function applyStarPromptLinks(st) {
     if (!st || !st.star_prompt) return;
+    if (typeof st.star_prompt.show === "boolean") {
+      starPromptEligible = st.star_prompt.show;
+    }
     if (st.star_prompt.github_url) {
       starGithubUrl = st.star_prompt.github_url;
       const ghLink = document.getElementById("link-top-gh");
@@ -2915,12 +3073,10 @@
       toast(t("toast.startupError", { err: e.message }), true);
     } finally {
       if (overlay) overlay.classList.add("hidden");
-      if (!starPromptChecked && initialStatus?.star_prompt?.show) {
-        starPromptChecked = true;
-        openStarModal();
-      } else {
-        maybePromptNotifications();
+      if (initialStatus?.star_prompt?.show) {
+        starPromptEligible = true;
       }
+      maybePromptNotifications();
       startHealthMonitoring();
       pollIPHealth();
       refreshLogs();

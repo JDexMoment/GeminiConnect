@@ -25,6 +25,8 @@
 > **ما هو AgyConnect v2؟**  
 > **AgyConnect** هو أداة Go أحادية الملف (`CGO_ENABLED=0`) تجمع بين مشغّل ووكيل محلي انتقائي و**VPN مدمج Xray/V2Ray مع Anti-DPI** و**مبدّل حسابات ذري** لـ **Google Antigravity** (`agy` CLI وسطح المكتب) و**Gemini API** و**Google AI Studio** على **macOS وWindows وLinux**. يعالج أخطاء الحظر الجغرافي مثل `UNSUPPORTED_LOCATION` و`"User location is not supported for the API use"` و`HTTP 403` و`400 FAILED_PRECONDITION` و`Error 1008` دون فك تشفير حركة HTTPS الأخرى.
 
+> **إذا ساعدك AgyConnect في حل خطأ `UNSUPPORTED_LOCATION`، فادعمنا بوضع [⭐ نجمة (Star) على GitHub](https://github.com/javadSharifi/AgyConnect) — مجاناً تماماً ويساعد المطورين الآخرين في العثور على الحل!**
+
 ---
 
 <div align="center">
@@ -331,3 +333,11 @@ make build-all
 - **الأمان:** اقرأ [SECURITY.md](SECURITY.md) للاطلاع على البنية الأمنية وإجراءات الإبلاغ الخاص عن الثغرات.
 - **المجتمع والدعم:** انضم إلى [مجموعة Telegram](https://t.me/+oaiLS5lL1bk3OTk0).
 - **الترخيص والسياسة:** **جميع الحقوق محفوظة** — راجع [LICENSE](LICENSE). يُسمح بالتفرع والتعديل **فقط** بغرض المساهمة في هذا المستودع الرسمي عبر Pull Request؛ ويُحظر نشر نسخ مستقلة أو إعادة التوزيع أو تغيير اسم/علامة **AgyConnect**.
+
+---
+
+## ⭐ الدعم وسجل النجوم (Star History)
+
+إذا كان **AgyConnect v2** مفيداً لك في تجاوز الحظر الجغرافي أو إدارة حسابات Antigravity بسلاسة، يمكنك دعم المشروع عبر منحه **⭐ نجمة (Star)** على GitHub!
+
+[![Star History Chart](https://api.star-history.com/svg?repos=javadSharifi/AgyConnect&type=Date)](https://www.star-history.com/#javadSharifi/AgyConnect&Date)

@@ -48,7 +48,10 @@ func NewManager(paths *config.Paths, locator *StoreLocator, kr KeyringStore, app
 		Keyring: kr,
 		App:     app,
 	}
-	mgr.recoverPendingRollback()
+	// Status readers have no way to confirm that the app has closed.
+	if app != nil {
+		mgr.recoverPendingRollback()
+	}
 	return mgr, nil
 }
 
@@ -412,6 +415,9 @@ func (m *Manager) saveStateAsProfileLocked(st LiveState, name string, updateExis
 		profiles, _ := m.loadAllProfiles()
 		for _, p := range profiles {
 			if p.Fingerprint == fp || (email != "" && NormalizeEmail(p.Email) == NormalizeEmail(email)) {
+				if losesDesktopLogin(p.State, st) {
+					return nil, errIncompleteDesktopLogin
+				}
 				if email != "" {
 					p.Email = email
 				}
@@ -446,6 +452,9 @@ func (m *Manager) saveStateAsProfileLocked(st LiveState, name string, updateExis
 		if strings.EqualFold(existing.Name, name) {
 			if !updateExisting || (existing.Email != "" && email != "" && NormalizeEmail(existing.Email) != NormalizeEmail(email)) {
 				return nil, fmt.Errorf("profile %q already exists (conflicts with %q)", name, existing.Name)
+			}
+			if losesDesktopLogin(existing.State, st) {
+				return nil, errIncompleteDesktopLogin
 			}
 			preservedQuota = existing.Quota
 			preservedSwitchedAt = existing.LastSwitchedAt
@@ -490,6 +499,9 @@ func (m *Manager) syncStateToProfileLocked(st LiveState) (string, string, error)
 	}
 	for _, p := range profiles {
 		if p.Fingerprint == fp || (email != "" && NormalizeEmail(p.Email) == NormalizeEmail(email)) {
+			if losesDesktopLogin(p.State, st) {
+				return "skipped", p.Name, nil
+			}
 			if email != "" {
 				p.Email = email
 			}
@@ -552,8 +564,18 @@ func (m *Manager) switchAccountLocked(name string, restart bool, attachProxy boo
 	if err != nil {
 		return nil, fmt.Errorf("load profile %q: %w", name, err)
 	}
-	if stateFingerprint(stateWithoutCachedModelStatus(target.State)) == "" {
+	candidate := m.installableState(stateWithoutCachedModelStatus(target.State))
+	if stateFingerprint(candidate) == "" {
 		return nil, fmt.Errorf("profile %q has no saved sign-in credentials", name)
+	}
+	if !HasUsableToken(candidate.Keyring) && !m.hasPendingSwitchRollback() {
+		live, err := m.CaptureLiveStateWithErrors()
+		if err != nil {
+			return nil, fmt.Errorf("check desktop session before switch: %w", err)
+		}
+		if losesDesktopLogin(live, candidate) {
+			return nil, errIncompleteDesktopLogin
+		}
 	}
 
 	wasRunning := m.isAppRunning()
@@ -589,6 +611,14 @@ func (m *Manager) switchAccountLocked(name string, restart bool, attachProxy boo
 		syncWarn = fmt.Sprintf("previous session could not be auto-saved: %v", syncErr)
 	}
 
+	// The app can flush a newer session on quit, and recovery may have
+	// restored a different session since the initial preflight.
+	if losesDesktopLogin(previous, m.installableState(target.State)) {
+		if wasRunning {
+			_ = m.App.Relaunch(attachProxy)
+		}
+		return nil, errIncompleteDesktopLogin
+	}
 	rbPath := m.switchRollbackPath()
 	if err := m.writeEncryptedState(rbPath, previous); err != nil {
 		if wasRunning && m.App != nil {
@@ -655,35 +685,6 @@ func (m *Manager) switchAccountLocked(name string, restart bool, attachProxy boo
 		RolledBack: false,
 		Warning:    warn,
 	}, nil
-}
-
-// ReapplyActiveAccount reloads the active saved account and restarts Antigravity.
-func (m *Manager) ReapplyActiveAccount(ctx context.Context, attachProxy bool) error {
-	lockCtx, cancel := context.WithTimeout(ctx, 50*time.Millisecond)
-	defer cancel()
-	unlock, err := AcquireSwitchLock(lockCtx, m.Paths.AccountsDir())
-	if err != nil {
-		return err
-	}
-	defer unlock()
-	if m.HasPendingAdd() || m.hasPendingSwitchRollback() {
-		return fmt.Errorf("account change in progress")
-	}
-	active, err := m.GetActiveStatus()
-	if err != nil {
-		return err
-	}
-	if !active.SignedIn || active.ProfileName == "" {
-		return fmt.Errorf("no active account profile to re-apply")
-	}
-	res, err := m.switchAccountLocked(active.ProfileName, true, attachProxy)
-	if err != nil {
-		return err
-	}
-	if res.Warning != "" {
-		return errors.New(res.Warning)
-	}
-	return nil
 }
 
 // DeleteAccount removes a saved profile JSON file.
@@ -825,8 +826,12 @@ func (m *Manager) mergeAndSaveQuotaLocked(ctx context.Context, before *Profile, 
 	hasValidCached := latest.Quota != nil && len(latest.Quota.Groups) > 0
 	if !transientErr || !hasValidCached {
 		latest.Quota = snap
+	} else if snap != nil && snap.Error != "" {
+		cached := *latest.Quota
+		cached.RefreshError = snap.Error
+		latest.Quota = &cached
 	}
-	if updatedState != nil && reflect.DeepEqual(before.State, latest.State) {
+	if updatedState != nil && reflect.DeepEqual(before.State, latest.State) && !losesDesktopLogin(latest.State, *updatedState) {
 		latest.State = *updatedState
 		latest.Fingerprint = stateFingerprint(latest.State)
 	}
@@ -840,12 +845,16 @@ func (m *Manager) captureQuotaSession(ctx context.Context) (LiveState, ActiveSta
 		return LiveState{}, ActiveStatus{}, nil, err
 	}
 	defer unlock()
+	return m.captureSessionLocked()
+}
+
+func (m *Manager) captureSessionLocked() (LiveState, ActiveStatus, *Profile, error) {
 	if m.HasPendingAdd() || m.hasPendingSwitchRollback() {
 		return LiveState{}, ActiveStatus{}, nil, fmt.Errorf("account change in progress")
 	}
 	st, err := m.CaptureLiveStateWithErrors()
 	if err != nil {
-		return LiveState{}, ActiveStatus{}, nil, fmt.Errorf("capture live state for quota: %w", err)
+		return LiveState{}, ActiveStatus{}, nil, fmt.Errorf("capture live session: %w", err)
 	}
 	identities, email, fp, source := inspectLiveState(st)
 	if err := checkSessionEmails(identities, email); err != nil {
@@ -862,10 +871,50 @@ func (m *Manager) captureQuotaSession(ctx context.Context) (LiveState, ActiveSta
 	return st, status, prof, nil
 }
 
-// The running app owns OAuth refresh. Quota probes can use a valid access token
-// without competing with the app for the same refresh grant.
+// The running app owns OAuth refresh for the active session. Quota probes can use
+// a valid access token without competing with the app for the same refresh grant.
 func (m *Manager) canRefreshQuotaOAuth() bool {
-	return !m.isAppRunning() && !m.HasPendingAdd() && !m.hasPendingSwitchRollback()
+	return m.App != nil && !m.isAppRunning() && !m.HasPendingAdd() && !m.hasPendingSwitchRollback()
+}
+
+// fetchSavedQuota keeps ordinary Cloud requests outside the switch lock.
+// An inactive profile can become active while those requests are in flight.
+func (m *Manager) fetchSavedQuota(ctx context.Context, client *QuotaClient, p *Profile, state *LiveState, inactive bool) (*QuotaSnapshot, bool) {
+	if !inactive {
+		return client.fetchQuotaForState(ctx, state, m.canRefreshQuotaOAuth)
+	}
+	return client.fetchQuotaWithRefresh(ctx, state, true, func() (string, string, bool, error) {
+		unlock, err := AcquireSwitchLock(ctx, m.Paths.AccountsDir())
+		if err != nil {
+			return "", "", false, err
+		}
+		defer unlock()
+		live, status, active, err := m.captureSessionLocked()
+		if err != nil || (active != nil && (active.Name == p.Name || sameQuotaAccount(p, active))) {
+			return "", "", false, errQuotaRefreshDeferred
+		}
+		// A temporary gap in desktop credentials is not evidence that the
+		// running app has released the saved profile's OAuth grant.
+		if m.App == nil || (m.isAppRunning() && (!hasDesktopLogin(live) || (active == nil && status.Email == ""))) {
+			return "", "", false, errQuotaRefreshDeferred
+		}
+		latest, err := m.loadProfile(p.Name)
+		if err != nil || !sameQuotaAccount(p, latest) || !reflect.DeepEqual(p.State, latest.State) {
+			return "", "", false, errQuotaRefreshDeferred
+		}
+		access, method, updated, err := client.ensureAccessToken(ctx, state, true, nil)
+		if err != nil || !updated {
+			return access, method, false, err
+		}
+		// Persist rotated credentials before a switch can read the target.
+		latest.State = *state
+		latest.Fingerprint = stateFingerprint(*state)
+		if err := m.saveProfile(latest); err != nil {
+			return "", "", false, err
+		}
+		// Only quota remains to be merged by the caller.
+		return access, method, false, nil
+	})
 }
 
 // RefreshAccountQuota fetches live remaining quota for a saved profile (or the active session if name is empty).
@@ -904,12 +953,18 @@ func (m *Manager) RefreshAccountQuota(ctx context.Context, client *QuotaClient, 
 	}
 	stCopy := prof.State
 	var liveCaptured *LiveState
-	if live, _, activeProfile, aErr := m.captureQuotaSession(ctx); aErr == nil && activeProfile != nil &&
-		activeProfile.Name == name && sameQuotaAccount(prof, activeProfile) {
-		stCopy = live
-		liveCaptured = &live
+	inactive := false
+	if live, _, activeProfile, aErr := m.captureQuotaSession(ctx); aErr == nil {
+		if activeProfile != nil && (activeProfile.Name == name || sameQuotaAccount(prof, activeProfile)) {
+			if activeProfile.Name == name && sameQuotaAccount(prof, activeProfile) {
+				stCopy = live
+				liveCaptured = &live
+			}
+		} else {
+			inactive = true
+		}
 	}
-	snap, updated := client.fetchQuotaForState(ctx, &stCopy, m.canRefreshQuotaOAuth)
+	snap, updated := m.fetchSavedQuota(ctx, client, prof, &stCopy, inactive)
 	var updatedState, expectedLive *LiveState
 	if updated {
 		updatedState = &stCopy
@@ -945,7 +1000,7 @@ func (m *Manager) RefreshStaleQuotas(ctx context.Context, client *QuotaClient, m
 		return ActiveStatus{}, nil, err
 	}
 
-	livePre, _, activeProfile, _ := m.captureQuotaSession(ctx)
+	livePre, _, activeProfile, liveErr := m.captureQuotaSession(ctx)
 
 	sem := make(chan struct{}, 3)
 	var wg sync.WaitGroup
@@ -964,11 +1019,12 @@ func (m *Manager) RefreshStaleQuotas(ctx context.Context, client *QuotaClient, m
 				return
 			}
 			stCopy := p.State
-			usedLive := activeProfile != nil && activeProfile.Name == p.Name && sameQuotaAccount(p, activeProfile)
+			isActiveSession := liveErr != nil || (activeProfile != nil && (activeProfile.Name == p.Name || sameQuotaAccount(p, activeProfile)))
+			usedLive := liveErr == nil && activeProfile != nil && activeProfile.Name == p.Name && sameQuotaAccount(p, activeProfile)
 			if usedLive {
 				stCopy = livePre
 			}
-			snap, updated := client.fetchQuotaForState(ctx, &stCopy, m.canRefreshQuotaOAuth)
+			snap, updated := m.fetchSavedQuota(ctx, client, p, &stCopy, !isActiveSession)
 			var updatedState, expectedLive *LiveState
 			if updated {
 				updatedState = &stCopy
@@ -1001,7 +1057,7 @@ func (m *Manager) RefreshStaleQuotas(ctx context.Context, client *QuotaClient, m
 }
 
 func isQuotaStale(q *QuotaSnapshot, maxAge time.Duration) bool {
-	if q == nil || q.ObservedAt == "" {
+	if q == nil || q.ObservedAt == "" || q.Error != "" || q.RefreshError != "" {
 		return true
 	}
 	t, err := time.Parse(time.RFC3339, q.ObservedAt)

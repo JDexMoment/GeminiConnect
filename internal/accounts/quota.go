@@ -128,6 +128,12 @@ func IsQuotaRefreshDeferred(msg string) bool {
 }
 
 func (c *QuotaClient) fetchQuotaForState(ctx context.Context, state *LiveState, canRefresh func() bool) (*QuotaSnapshot, bool) {
+	return c.fetchQuotaWithRefresh(ctx, state, canRefresh == nil || canRefresh(), func() (string, string, bool, error) {
+		return c.ensureAccessToken(ctx, state, true, canRefresh)
+	})
+}
+
+func (c *QuotaClient) fetchQuotaWithRefresh(ctx context.Context, state *LiveState, mayRefresh bool, refresh func() (string, string, bool, error)) (*QuotaSnapshot, bool) {
 	now := c.now()
 	snap := &QuotaSnapshot{
 		ObservedAt: now.Format(time.RFC3339),
@@ -137,40 +143,39 @@ func (c *QuotaClient) fetchQuotaForState(ctx context.Context, state *LiveState, 
 		return snap, false
 	}
 
-	access, authMethod, updated, err := c.ensureAccessToken(ctx, state, false, canRefresh)
-	if err != nil {
-		snap.Error = err.Error()
-		var reauthErr *reauthRequiredError
-		if errors.As(err, &reauthErr) {
-			snap.ReauthReq = true
-		}
-		return snap, updated
+	cands := collectTokenCandidates(*state)
+	if len(cands) == 0 {
+		snap.Error = "no OAuth token found in saved profile"
+		return snap, false
 	}
 
-	project, tier, err := c.fetchProjectAndTier(ctx, access, authMethod)
-	snap.Tier = tier
-	if err != nil {
-		isUnauth := false
-		var httpErr *cloudHTTPError
-		var ge *GoogleAPIError
-		if errors.As(err, &httpErr) && httpErr.Status == http.StatusUnauthorized {
-			isUnauth = true
-		} else if errors.As(err, &ge) && (ge.HTTPStatus == http.StatusUnauthorized || ge.ReauthRequired) {
-			isUnauth = true
+	choices := usableAccessTokens(cands, c.now(), mayRefresh)
+
+	var (
+		access     string
+		authMethod string
+		updated    bool
+		project    string
+		tier       *QuotaTier
+		err        error
+	)
+	for _, ch := range choices {
+		access, authMethod = ch.access, ch.authMethod
+		project, tier, err = c.fetchProjectAndTier(ctx, access, authMethod)
+		if tier != nil {
+			snap.Tier = tier
 		}
-		if isUnauth {
-			newAccess, newMethod, refUpdated, refErr := c.ensureAccessToken(ctx, state, true, canRefresh)
-			if refErr == nil {
-				access, authMethod = newAccess, newMethod
-				if refUpdated {
-					updated = true
-				}
-				project, tier, err = c.fetchProjectAndTier(ctx, access, authMethod)
-				if tier != nil {
-					snap.Tier = tier
-				}
-			} else if errors.Is(refErr, errQuotaRefreshDeferred) {
-				err = refErr
+		if !isUnauthorizedQuotaErr(err) {
+			break
+		}
+	}
+	if len(choices) == 0 || isUnauthorizedQuotaErr(err) {
+		// A failed renewal supersedes the original access-token 401.
+		access, authMethod, updated, err = refresh()
+		if err == nil {
+			project, tier, err = c.fetchProjectAndTier(ctx, access, authMethod)
+			if tier != nil {
+				snap.Tier = tier
 			}
 		}
 	}
@@ -178,7 +183,10 @@ func (c *QuotaClient) fetchQuotaForState(ctx context.Context, state *LiveState, 
 		snap.Error = err.Error()
 		var httpErr *cloudHTTPError
 		var ge *GoogleAPIError
-		if errors.As(err, &httpErr) && httpErr.Status == http.StatusUnauthorized {
+		var reauthErr *reauthRequiredError
+		if errors.As(err, &reauthErr) {
+			snap.ReauthReq = true
+		} else if errors.As(err, &httpErr) && httpErr.Status == http.StatusUnauthorized {
 			snap.ReauthReq = true
 		} else if errors.As(err, &ge) && (ge.HTTPStatus == http.StatusUnauthorized || ge.ReauthRequired) {
 			snap.ReauthReq = true
@@ -345,6 +353,78 @@ func unwrapTokenObject(decoded map[string]any) map[string]any {
 	return nil
 }
 
+type accessTokenChoice struct {
+	access     string
+	authMethod string
+	rank       int
+	remaining  time.Duration
+}
+
+func isUnauthorizedQuotaErr(err error) bool {
+	if err == nil {
+		return false
+	}
+	var httpErr *cloudHTTPError
+	var ge *GoogleAPIError
+	if errors.As(err, &httpErr) && httpErr.Status == http.StatusUnauthorized {
+		return true
+	}
+	if errors.As(err, &ge) && (ge.HTTPStatus == http.StatusUnauthorized || ge.ReauthRequired) {
+		return true
+	}
+	return false
+}
+
+// usableAccessTokens returns non-expired (or unknown-expiry) access tokens ordered freshest first.
+func usableAccessTokens(cands []tokenCandidate, now time.Time, mayRefresh bool) []accessTokenChoice {
+	var choices []accessTokenChoice
+	for _, cand := range cands {
+		access := strVal(cand.inner, "access_token", "accessToken")
+		if access == "" {
+			continue
+		}
+		exp, ok := parseTokenExpiry(cand.inner)
+		remaining := exp.Sub(now)
+		rank := -1
+		switch {
+		case ok && remaining > 60*time.Second:
+			rank = 0
+		case !mayRefresh && ok && remaining > 0:
+			rank = 1
+		case !ok:
+			rank = 2
+		}
+		if rank >= 0 {
+			choices = append(choices, accessTokenChoice{
+				access:     access,
+				authMethod: detectAuthMethod(cand.decoded, cand.inner),
+				rank:       rank,
+				remaining:  remaining,
+			})
+		}
+	}
+	sort.SliceStable(choices, func(i, j int) bool {
+		if choices[i].rank != choices[j].rank {
+			return choices[i].rank < choices[j].rank
+		}
+		if choices[i].rank < 2 && choices[i].remaining != choices[j].remaining {
+			return choices[i].remaining > choices[j].remaining
+		}
+		return false
+	})
+	seen := make(map[string]bool, len(choices))
+	out := make([]accessTokenChoice, 0, len(choices))
+	for _, ch := range choices {
+		key := ch.authMethod + "\x00" + ch.access
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		out = append(out, ch)
+	}
+	return out
+}
+
 func (c *QuotaClient) ensureAccessToken(ctx context.Context, state *LiveState, forceRefresh bool, canRefresh func() bool) (accessToken, authMethod string, updated bool, err error) {
 	cands := collectTokenCandidates(*state)
 	if len(cands) == 0 {
@@ -353,14 +433,8 @@ func (c *QuotaClient) ensureAccessToken(ctx context.Context, state *LiveState, f
 
 	mayRefresh := canRefresh == nil || canRefresh()
 	if !forceRefresh {
-		for _, cand := range cands {
-			if access := strVal(cand.inner, "access_token", "accessToken"); access != "" {
-				exp, ok := parseTokenExpiry(cand.inner)
-				remaining := exp.Sub(c.now())
-				if !ok || remaining > 60*time.Second || (!mayRefresh && remaining > 0) {
-					return access, detectAuthMethod(cand.decoded, cand.inner), false, nil
-				}
-			}
+		if choices := usableAccessTokens(cands, c.now(), mayRefresh); len(choices) > 0 {
+			return choices[0].access, choices[0].authMethod, false, nil
 		}
 	}
 	if !mayRefresh {
@@ -1183,13 +1257,18 @@ func detectAuthMethod(decoded, inner map[string]any) string {
 }
 
 func parseTokenExpiry(inner map[string]any) (time.Time, bool) {
-	if exp := strVal(inner, "expiry"); exp != "" {
-		if t, err := time.Parse(time.RFC3339, exp); err == nil {
+	if exp := strVal(inner, "expiry", "expires_at", "expiresAt"); exp != "" {
+		if t, err := time.Parse(time.RFC3339Nano, exp); err == nil {
 			return t.UTC(), true
 		}
 	}
-	if millis, ok := floatVal(inner["expiry_date"]); ok && millis > 0 {
-		return time.UnixMilli(int64(millis)).UTC(), true
+	for _, k := range []string{"expiry_date", "expiryDate"} {
+		if raw, ok := floatVal(inner[k]); ok && raw > 0 {
+			if raw < 1e12 {
+				return time.Unix(int64(raw), 0).UTC(), true
+			}
+			return time.UnixMilli(int64(raw)).UTC(), true
+		}
 	}
 	return time.Time{}, false
 }

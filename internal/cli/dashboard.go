@@ -63,6 +63,7 @@ func runTerminalDashboard(
 	preferredPort int,
 	uiURL string,
 	shutdownCh <-chan struct{},
+	mgr *accounts.Manager,
 ) {
 	startedAt := time.Now()
 	restoreTTY, rawOK := enableRawTTY()
@@ -98,7 +99,7 @@ func runTerminalDashboard(
 		ticker := time.NewTicker(2 * time.Second)
 		defer ticker.Stop()
 		sendSnap := func() {
-			st := collectDashboardState(paths, preferredPort, uiURL, startedAt)
+			st := collectDashboardState(paths, preferredPort, uiURL, startedAt, mgr)
 			select {
 			case snapCh <- st:
 			default:
@@ -267,7 +268,7 @@ func readKeyLoop(ch chan<- byte, done <-chan struct{}) {
 	}
 }
 
-func collectDashboardState(paths *config.Paths, preferredPort int, uiURL string, startedAt time.Time) dashboardState {
+func collectDashboardState(paths *config.Paths, preferredPort int, uiURL string, startedAt time.Time, mgr *accounts.Manager) dashboardState {
 	port := launcher.FindHealthyPort(preferredPort, paths, true)
 	sysSt := sysproxy.Status(paths, port)
 	vpnRT, _ := vpn.LoadVPNRuntime(paths)
@@ -289,7 +290,7 @@ func collectDashboardState(paths *config.Paths, preferredPort int, uiURL string,
 		Uptime:       time.Since(startedAt),
 	}
 
-	if mgr, err := accounts.NewManager(paths, nil, nil, nil); err == nil {
+	if mgr != nil {
 		qCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		qClient := newQuotaClientForPaths(paths)
 		active, _, qErr := mgr.RefreshStaleQuotas(qCtx, qClient, 60*time.Second)

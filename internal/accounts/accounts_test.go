@@ -16,7 +16,10 @@ import (
 	"time"
 
 	"github.com/javadSharifi/AgyConnect/v2/internal/config"
+	"github.com/javadSharifi/AgyConnect/v2/internal/testutil"
 )
+
+func TestMain(m *testing.M) { testutil.RunWithIsolatedAccounts(m) }
 
 type memKeyring struct {
 	mu                  sync.Mutex
