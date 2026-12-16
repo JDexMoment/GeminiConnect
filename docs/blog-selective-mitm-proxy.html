@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>How a Selective MITM Proxy Fixes UNSUPPORTED_LOCATION Without Decrypting Your Traffic</title>
+  <title>Selective MITM Proxy for UNSUPPORTED_LOCATION — AgyConnect</title>
   <meta name="description" content="A deep dive into why Google Antigravity throws UNSUPPORTED_LOCATION even behind a VPN, and how AgyConnect fixes it with a strict 3-host selective MITM proxy and raw TCP passthrough." />
   <link rel="canonical" href="https://javadsharifi.github.io/AgyConnect/blog-selective-mitm-proxy.html" />
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/assets/icon.png" />
   <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://javadsharifi.github.io/AgyConnect/llms.txt" />
 
   <meta property="og:type" content="article" />
@@ -27,6 +28,32 @@
   }
   </script>
 
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://javadsharifi.github.io/AgyConnect/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Engineering",
+      "item": "https://javadsharifi.github.io/AgyConnect/blog-selective-mitm-proxy.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Selective MITM Proxy",
+      "item": "https://javadsharifi.github.io/AgyConnect/blog-selective-mitm-proxy.html"
+    }
+  ]
+}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -42,9 +69,9 @@
         <span class="text-white font-bold text-lg tracking-tight">AgyConnect</span>
         <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-purple-500/15 text-purple-300 border border-purple-400/30 leading-none">Engineering</span>
       </a>
-      <nav class="flex items-center gap-5 text-sm font-medium text-slate-300">
-        <a href="https://javadsharifi.github.io/AgyConnect/" class="hover:text-white transition-colors">Home</a>
-        <a href="https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html" class="hover:text-white transition-colors">Fix UNSUPPORTED_LOCATION</a>
+      <nav class="flex items-center gap-3 sm:gap-5 text-sm font-medium text-slate-300">
+        <a href="https://javadsharifi.github.io/AgyConnect/" class="hidden sm:inline-block hover:text-white transition-colors">Home</a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html" class="hidden sm:inline-block hover:text-white transition-colors">Fix UNSUPPORTED_LOCATION</a>
         <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-slate-700/80 text-white transition-all">GitHub</a>
       </nav>
     </div>
@@ -55,7 +82,7 @@
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-semibold">
         Engineering Deep Dive · Published December 16, 2026
       </div>
-      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight break-words">
         How a Selective MITM Proxy Fixes <span class="bg-gradient-to-r from-[#22d3ee] via-[#3b82f6] to-[#8b5cf6] bg-clip-text text-transparent">UNSUPPORTED_LOCATION</span> Without Decrypting Your Traffic
       </h1>
       <p class="text-slate-300 text-base sm:text-lg leading-relaxed">

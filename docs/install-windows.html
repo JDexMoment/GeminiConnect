@@ -6,6 +6,7 @@
   <title>Install AgyConnect on Windows — Fix Antigravity Region Blocks</title>
   <meta name="description" content="How to install AgyConnect on Windows 10 and 11 (amd64 &amp; ARM64) to fix UNSUPPORTED_LOCATION in Google Antigravity. Setup installer, Portable .exe, and SmartScreen guide." />
   <link rel="canonical" href="https://javadsharifi.github.io/AgyConnect/install-windows.html" />
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/assets/icon.png" />
   <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://javadsharifi.github.io/AgyConnect/llms.txt" />
 
   <meta property="og:type" content="article" />
@@ -14,6 +15,56 @@
   <meta property="og:description" content="Install AgyConnect on Windows 10/11 in one click. Includes Setup installer, Portable .exe, and SmartScreen troubleshooting." />
   <meta property="og:image" content="https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/assets/social-preview.png" />
 
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://javadsharifi.github.io/AgyConnect/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Install Guides",
+      "item": "https://javadsharifi.github.io/AgyConnect/install-windows.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Install on Windows",
+      "item": "https://javadsharifi.github.io/AgyConnect/install-windows.html"
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "Install AgyConnect on Windows",
+  "step": [
+    {
+      "@type": "HowToStep",
+      "name": "Download Windows installer",
+      "text": "Download AgyConnect-Windows-PC-Setup.exe (or Portable .exe / ARM64 Snapdragon Setup)."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Run AgyConnect",
+      "text": "Double-click to launch; approve SmartScreen if prompted and wait for the Web Control Center at 127.0.0.1:8990."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Connect and launch Antigravity",
+      "text": "Import your proxy or subscription, scan for a green node, connect, and click Launch Antigravity."
+    }
+  ]
+}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -29,9 +80,9 @@
         <span class="text-white font-bold text-lg tracking-tight">AgyConnect</span>
         <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-blue-500/15 text-blue-400 border border-blue-400/30 leading-none">Windows</span>
       </a>
-      <nav class="flex items-center gap-5 text-sm font-medium text-slate-300">
-        <a href="https://javadsharifi.github.io/AgyConnect/" class="hover:text-white transition-colors">Home</a>
-        <a href="https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html" class="hover:text-white transition-colors">Fix UNSUPPORTED_LOCATION</a>
+      <nav class="flex items-center gap-3 sm:gap-5 text-sm font-medium text-slate-300">
+        <a href="https://javadsharifi.github.io/AgyConnect/" class="hidden sm:inline-block hover:text-white transition-colors">Home</a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html" class="hidden sm:inline-block hover:text-white transition-colors">Fix UNSUPPORTED_LOCATION</a>
         <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-slate-700/80 text-white transition-all">GitHub</a>
       </nav>
     </div>
@@ -42,7 +93,7 @@
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-semibold">
         Install Guide · Windows 10 / 11 (amd64 &amp; ARM64)
       </div>
-      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight break-words">
         Install AgyConnect on <span class="bg-gradient-to-r from-[#22d3ee] via-[#3b82f6] to-[#8b5cf6] bg-clip-text text-transparent">Windows</span> — Fix Antigravity Region Blocks
       </h1>
       <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
@@ -69,7 +120,7 @@
         </li>
       </ol>
       <figure class="rounded-2xl overflow-hidden border border-slate-800 bg-[#0a1224]">
-        <img src="https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/assets/dashboard.jpg" alt="AgyConnect Web Control Center on Windows" class="w-full h-auto" loading="lazy" />
+        <img src="https://javadsharifi.github.io/AgyConnect/screenshots/dashboard-overview.png" alt="AgyConnect Web Control Center connected on Windows" class="w-full h-auto" loading="lazy" />
         <figcaption class="px-4 py-2.5 text-xs text-slate-400 border-t border-slate-800">
           First successful connection in the AgyConnect Web Control Center.
         </figcaption>
@@ -85,6 +136,17 @@
         <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
           <strong class="text-white">Windows Firewall prompt:</strong> Allow access on Private networks if prompted so the local proxy and built-in Xray core can bind to loopback.
         </li>
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <strong class="text-white">Verify SHA-256 checksum (optional):</strong> Run <code>Get-FileHash .\AgyConnect-Windows-PC-Setup.exe -Algorithm SHA256</code> in PowerShell and compare with <code>checksums.txt</code> on GitHub Releases.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">How to uninstall AgyConnect on Windows</h2>
+      <ul class="space-y-3 text-slate-300">
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800"><strong class="text-white">Setup Installer:</strong> Open <strong>Windows Settings → Apps → Installed apps</strong>, search for <strong>AgyConnect</strong>, and click <strong>Uninstall</strong>.</li>
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800"><strong class="text-white">Portable .exe:</strong> Quit AgyConnect (so system proxy settings are cleanly restored), delete the <code>.exe</code>, and optionally remove <code>%USERPROFILE%\.config\agy-proxy</code>.</li>
       </ul>
     </section>
 
@@ -95,6 +157,19 @@
         <a href="https://javadsharifi.github.io/AgyConnect/install-linux.html" class="px-3.5 py-2 rounded-lg bg-[#0a1224] border border-slate-800 hover:border-cyan-500/40">Install on Linux</a>
         <a href="https://javadsharifi.github.io/AgyConnect/install-vps.html" class="px-3.5 py-2 rounded-lg bg-[#0a1224] border border-slate-800 hover:border-cyan-500/40">Install on VPS</a>
         <a href="https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html" class="px-3.5 py-2 rounded-lg bg-[#0a1224] border border-slate-800 hover:border-cyan-500/40">Fix UNSUPPORTED_LOCATION</a>
+      </div>
+    </section>
+
+    <!-- GitHub Star & Community CTA -->
+    <section class="p-5 rounded-2xl bg-[#0a1224] border border-amber-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <h2 class="text-base font-bold text-white">Fixed your issue? Support AgyConnect on GitHub</h2>
+        <p class="text-xs sm:text-sm text-slate-300">Giving a star is free and helps other developers find the fix. Still stuck? Ask in Discussions or open an Issue.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0 text-xs sm:text-sm font-semibold">
+        <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 transition-colors">⭐ Star on GitHub</a>
+        <a href="https://github.com/javadSharifi/AgyConnect/discussions" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-slate-700 text-white transition-colors">Discussions</a>
+        <a href="https://github.com/javadSharifi/AgyConnect/issues" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-slate-700 text-white transition-colors">Issues</a>
       </div>
     </section>
   </main>

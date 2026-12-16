@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رفع خطای UNSUPPORTED_LOCATION در Google Antigravity و Gemini — AgyConnect</title>
+  <meta name="description" content="آموزش رفع خطای UNSUPPORTED_LOCATION، خطای 403 و محدودیت منطقه‌ای Google Antigravity و Gemini API با یک کلیک توسط AgyConnect در ویندوز، مک و لینوکس." />
+  <link rel="canonical" href="https://javadsharifi.github.io/AgyConnect/fa.html" />
+  <link rel="alternate" hreflang="fa" href="https://javadsharifi.github.io/AgyConnect/fa.html" />
+  <link rel="alternate" hreflang="en" href="https://javadsharifi.github.io/AgyConnect/" />
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/assets/icon.png" />
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://javadsharifi.github.io/AgyConnect/llms.txt" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://javadsharifi.github.io/AgyConnect/"},
+      {"@type": "ListItem", "position": 2, "name": "Persian Guide", "item": "https://javadsharifi.github.io/AgyConnect/fa.html"}
+    ]
+  }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { abyss: '#040814', surface: '#0a1122' } } } };
+  </script>
+</head>
+<body class="bg-abyss text-slate-200 font-sans antialiased">
+  <header class="sticky top-0 z-40 border-b border-slate-800/70 bg-abyss/85 backdrop-blur-xl">
+    <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
+      <a href="https://javadsharifi.github.io/AgyConnect/fa.html" class="flex items-center gap-2.5">
+        <span class="text-white font-bold text-lg">AgyConnect</span>
+        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">فارسی</span>
+      </a>
+      <nav class="flex items-center gap-3 sm:gap-5 text-sm font-medium text-slate-300">
+        <a href="https://javadsharifi.github.io/AgyConnect/" class="hidden sm:inline-block hover:text-white">English Docs</a>
+        <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-slate-700/80 text-white">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-5 py-12 space-y-10">
+    <section class="space-y-5">
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight break-words">
+        رفع خطای <span class="text-cyan-400" dir="ltr">UNSUPPORTED_LOCATION</span> در Google Antigravity و Gemini
+      </h1>
+      <div class="p-5 rounded-2xl bg-[#0a1224] border border-cyan-500/30 text-slate-200 text-base sm:text-lg leading-relaxed">
+        <strong>پاسخ سریع:</strong> ابزار رایگان و متن‌باز <strong>AgyConnect</strong> با ترکیب اسکنر داخلی Xray/V2Ray (دارای Anti-DPI و تست آی‌پی تمیز) و یک پروکسی محلی انتخابی (فقط روی ۳ هاست Google CloudCode)، خطاهای <code>UNSUPPORTED_LOCATION</code>، <code>HTTP 403</code>، <code>Error 1008</code> و <code>400 FAILED_PRECONDITION</code> را بدون رمزگشایی سایر ترافیک‌های شما برطرف می‌کند.
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC-Setup.exe" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm">دانلود ویندوز (Setup)</a>
+        <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-M-Series.dmg" class="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-slate-700 text-white font-semibold text-sm">دانلود مک (Apple Silicon)</a>
+        <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-Intel.dmg" class="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-slate-700 text-white font-semibold text-sm">دانلود مک (Intel)</a>
+        <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-PC.tar.gz" class="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-slate-700 text-white font-semibold text-sm">دانلود لینوکس (.tar.gz)</a>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">چرا با VPN معمولی هم خطا می‌گیرم؟</h2>
+      <p class="text-slate-300 leading-relaxed">
+        بسیاری از سرورهای VPN و VPS توسط گوگل به‌عنوان آی‌پی دیتاسنتر شناسایی می‌شوند و پاسخ <code>/v1internal:loadCodeAssist</code> همچنان آرایه <code>ineligibleTiers</code> را برمی‌گرداند. AgyConnect نودهای سالم را مستقیماً در برابر اندپوینت Antigravity و Gemini تست می‌کند و پاسخ <code>loadCodeAssist</code> را فقط برای ۳ هاست مشخص اصلاح می‌کند.
+      </p>
+      <figure class="rounded-2xl overflow-hidden border border-slate-800 bg-[#0a1224]">
+        <img src="https://javadsharifi.github.io/AgyConnect/screenshots/dashboard-overview.png" alt="داشبورد AgyConnect برای رفع خطای UNSUPPORTED_LOCATION و تست آی‌پی تمیز" class="w-full h-auto" loading="lazy" />
+      </figure>
+    </section>
+
+    <section class="p-5 rounded-2xl bg-[#0a1224] border border-amber-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <h2 class="text-base font-bold text-white">مشکلتان حل شد؟ با یک ستاره از پروژه حمایت کنید</h2>
+        <p class="text-xs sm:text-sm text-slate-300">ستاره دادن رایگان است و کمک می‌کند توسعه‌دهندگان بیشتری این راه‌حل را پیدا کنند.</p>
+      </div>
+      <div class="flex flex-wrap gap-2.5 text-xs sm:text-sm font-semibold">
+        <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950">⭐ ستاره در گیت‌هاب</a>
+        <a href="https://github.com/javadSharifi/AgyConnect/blob/main/README.fa.md" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-white/[0.06] border border-slate-700 text-white">راهنمای کامل فارسی</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

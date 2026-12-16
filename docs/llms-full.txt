@@ -81,7 +81,7 @@ URL: https://javadsharifi.github.io/AgyConnect/install-linux.html
 ### Headless VPS (`install-vps.html`)
 URL: https://javadsharifi.github.io/AgyConnect/install-vps.html
 - Run `agyconnect menu` for the interactive terminal UI over SSH.
-- Or bind the Web UI remotely with required auth: `agyconnect --listen 0.0.0.0 --password "your-strong-password"` (or forward `127.0.0.1:8990` over SSH).
+- Or bind the Web UI remotely with required auth: `agyconnect web --listen 0.0.0.0:8990 --password "your-strong-password"` (or forward `127.0.0.1:8990` over SSH).
 
 ---
 

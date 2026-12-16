@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini API Region Bypass &amp; Anti-DPI Proxy — AgyConnect</title>
+  <meta name="description" content="Bypass Gemini API and Google AI Studio region blocks (400 FAILED_PRECONDITION, User location is not supported) with AgyConnect's Clean-IP and Anti-DPI proxy." />
+  <link rel="canonical" href="https://javadsharifi.github.io/AgyConnect/gemini-api-proxy.html" />
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/assets/icon.png" />
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://javadsharifi.github.io/AgyConnect/llms.txt" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://javadsharifi.github.io/AgyConnect/"},
+      {"@type": "ListItem", "position": 2, "name": "Gemini API Proxy", "item": "https://javadsharifi.github.io/AgyConnect/gemini-api-proxy.html"}
+    ]
+  }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { abyss: '#040814', surface: '#0a1122' } } } };
+  </script>
+</head>
+<body class="bg-abyss text-slate-200 font-sans antialiased">
+  <header class="sticky top-0 z-40 border-b border-slate-800/70 bg-abyss/85 backdrop-blur-xl">
+    <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
+      <a href="https://javadsharifi.github.io/AgyConnect/" class="text-white font-bold text-lg">AgyConnect</a>
+      <nav class="flex items-center gap-3 sm:gap-5 text-sm font-medium text-slate-300">
+        <a href="https://javadsharifi.github.io/AgyConnect/" class="hidden sm:inline-block hover:text-white">Home</a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-400-failed-precondition.html" class="hidden sm:inline-block hover:text-white">400 FAILED_PRECONDITION</a>
+        <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-slate-700/80 text-white">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-5 py-12 space-y-10">
+    <section class="space-y-4">
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight break-words">
+        Gemini API <span class="text-cyan-400">Region Bypass</span> &amp; Local Proxy
+      </h1>
+      <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+        <strong>AgyConnect</strong> scans your V2Ray/Xray and Clean-IP nodes using Gemini reachability, Antigravity, and geolocation probes via <code>CheckConnection</code>, helping resolve <code>"User location is not supported for the API use"</code> and <code>400 FAILED_PRECONDITION</code> without routing unrelated traffic. Once connected, you can also route Google AI Studio traffic through the active proxy node.
+      </p>
+      <figure class="rounded-2xl overflow-hidden border border-slate-800 bg-[#0a1224]">
+        <img src="https://javadsharifi.github.io/AgyConnect/screenshots/vpn-scanner.png" alt="AgyConnect Gemini API region bypass and Clean-IP proxy scanner" class="w-full h-auto" loading="lazy" />
+      </figure>
+    </section>
+
+    <section class="p-5 rounded-2xl bg-[#0a1224] border border-amber-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <h2 class="text-base font-bold text-white">Fixed your issue? Support AgyConnect on GitHub</h2>
+        <p class="text-xs sm:text-sm text-slate-300">Giving a star is free and helps other developers find the fix.</p>
+      </div>
+      <div class="flex flex-wrap gap-2.5 text-xs sm:text-sm font-semibold">
+        <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950">⭐ Star on GitHub</a>
+        <a href="https://github.com/javadSharifi/AgyConnect/issues" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-white/[0.06] border border-slate-700 text-white">Issues</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

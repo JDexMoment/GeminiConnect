@@ -33,6 +33,11 @@
 - Install on Headless VPS: https://javadsharifi.github.io/AgyConnect/install-vps.html
 - Comparison (AgyConnect vs Alternatives): https://javadsharifi.github.io/AgyConnect/compare.html
 - Architecture Deep Dive (Selective MITM Proxy): https://javadsharifi.github.io/AgyConnect/blog-selective-mitm-proxy.html
+- Multi-Account Switcher (4-Store Atomic Sync): https://javadsharifi.github.io/AgyConnect/account-switcher.html
+- Gemini API Region Bypass & Proxy: https://javadsharifi.github.io/AgyConnect/gemini-api-proxy.html
+- Clean-IP & V2Ray Config Checker: https://javadsharifi.github.io/AgyConnect/clean-ip-checker.html
+- Changelog & Update Guide: https://javadsharifi.github.io/AgyConnect/changelog.html
+- Persian Guide (راهنمای فارسی): https://javadsharifi.github.io/AgyConnect/fa.html
 
 ## Secondary Links (Repository & Specs)
 - GitHub Repository: https://github.com/javadSharifi/AgyConnect

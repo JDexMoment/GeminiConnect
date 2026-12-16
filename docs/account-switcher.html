@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Multi-Account Switcher — 4-Store Atomic Sync</title>
+  <meta name="description" content="Safely switch between multiple Google accounts in Google Antigravity without corrupted sessions. 4-store atomic sync with DPAPI/0600 protection and rollback." />
+  <link rel="canonical" href="https://javadsharifi.github.io/AgyConnect/account-switcher.html" />
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/assets/icon.png" />
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://javadsharifi.github.io/AgyConnect/llms.txt" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://javadsharifi.github.io/AgyConnect/"},
+      {"@type": "ListItem", "position": 2, "name": "Features", "item": "https://javadsharifi.github.io/AgyConnect/account-switcher.html"},
+      {"@type": "ListItem", "position": 3, "name": "Account Switcher", "item": "https://javadsharifi.github.io/AgyConnect/account-switcher.html"}
+    ]
+  }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { abyss: '#040814', surface: '#0a1122' } } } };
+  </script>
+</head>
+<body class="bg-abyss text-slate-200 font-sans antialiased">
+  <header class="sticky top-0 z-40 border-b border-slate-800/70 bg-abyss/85 backdrop-blur-xl">
+    <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
+      <a href="https://javadsharifi.github.io/AgyConnect/" class="text-white font-bold text-lg">AgyConnect</a>
+      <nav class="flex items-center gap-3 sm:gap-5 text-sm font-medium text-slate-300">
+        <a href="https://javadsharifi.github.io/AgyConnect/" class="hidden sm:inline-block hover:text-white">Home</a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-account-not-eligible.html" class="hidden sm:inline-block hover:text-white">Account Not Eligible</a>
+        <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-slate-700/80 text-white">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-5 py-12 space-y-10">
+    <section class="space-y-4">
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight break-words">
+        Antigravity <span class="text-cyan-400">Multi-Account Switcher</span>
+      </h1>
+      <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+        Manual account switching in Google Antigravity often leaves stale tokens across Keyring and SQLite, corrupting your session. <strong>AgyConnect</strong> snapshots and atomically syncs all <strong>4 credential stores</strong> under OS file locks with DPAPI / <code>0600</code> protection and automatic rollback.
+      </p>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">The 4 synced stores</h2>
+      <div class="grid sm:grid-cols-2 gap-3 text-sm">
+        <div class="p-4 rounded-xl bg-[#0a1224] border border-slate-800"><strong class="text-white">1. OS Keyring</strong><p class="text-slate-400 mt-1">Encrypted OAuth credentials stored in macOS Keychain, Windows Credential Manager, or Linux Secret Service.</p></div>
+        <div class="p-4 rounded-xl bg-[#0a1224] border border-slate-800"><strong class="text-white">2. <code>.gemini</code> config</strong><p class="text-slate-400 mt-1">CLI authentication and project metadata used by <code>agy</code> CLI.</p></div>
+        <div class="p-4 rounded-xl bg-[#0a1224] border border-slate-800"><strong class="text-white">3. <code>app_storage.json</code></strong><p class="text-slate-400 mt-1">Desktop IDE account state and preferences.</p></div>
+        <div class="p-4 rounded-xl bg-[#0a1224] border border-slate-800"><strong class="text-white">4. SQLite <code>state.vscdb</code></strong><p class="text-slate-400 mt-1">Workspace and extension authentication entries updated atomically.</p></div>
+      </div>
+      <figure class="rounded-2xl overflow-hidden border border-slate-800 bg-[#0a1224]">
+        <img src="https://javadsharifi.github.io/AgyConnect/screenshots/accounts-switcher.png" alt="AgyConnect 4-store atomic multi-account switcher showing live Gemini weekly and 5h quota bars" class="w-full h-auto" loading="lazy" />
+      </figure>
+    </section>
+
+    <section class="p-5 rounded-2xl bg-[#0a1224] border border-amber-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <h2 class="text-base font-bold text-white">Fixed your issue? Support AgyConnect on GitHub</h2>
+        <p class="text-xs sm:text-sm text-slate-300">Giving a star is free and helps other developers find the fix.</p>
+      </div>
+      <div class="flex flex-wrap gap-2.5 text-xs sm:text-sm font-semibold">
+        <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950">⭐ Star on GitHub</a>
+        <a href="https://github.com/javadSharifi/AgyConnect/discussions" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-white/[0.06] border border-slate-700 text-white">Discussions</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
