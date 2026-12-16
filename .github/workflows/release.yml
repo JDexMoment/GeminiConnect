@@ -65,14 +65,14 @@ jobs:
           mkdir -p stage
 
           # Windows user-friendly copies (keep agyconnect-* for auto-updater)
-          cp dist/agyconnect-windows-amd64.exe "dist/AgyConnect-Windows-PC-${VERSION}.exe"
-          cp dist/agyconnect-windows-arm64.exe "dist/AgyConnect-Windows-Snapdragon-${VERSION}.exe"
+          cp dist/agyconnect-windows-amd64.exe "dist/AgyConnect-Windows-PC.exe"
+          cp dist/agyconnect-windows-arm64.exe "dist/AgyConnect-Windows-Snapdragon.exe"
 
           # Linux packages (.tar.gz with Install-Linux.sh + Start-Linux.sh + HOW-TO-INSTALL.txt)
           pack_linux() {
             local arch="$1"
             local label="$2"
-            local pkg="AgyConnect-Linux-${label}-${VERSION}"
+            local pkg="AgyConnect-Linux-${label}"
             mkdir -p "stage/${pkg}"
             cp "dist/agyconnect-linux-${arch}" "stage/${pkg}/agyconnect"
             cp assets/icon.png "stage/${pkg}/icon.png"
@@ -114,7 +114,7 @@ jobs:
           pack_mac() {
             local arch="$1"
             local label="$2"
-            local pkg="AgyConnect-macOS-${label}-${VERSION}"
+            local pkg="AgyConnect-macOS-${label}"
             local dmg_root="stage/dmg-${arch}"
             local zip_root="stage/zip-${arch}/${pkg}"
 
@@ -180,7 +180,7 @@ jobs:
             "/DAppVersion=$cleanVersion" `
             "/DExePath=..\..\base-dist\agyconnect-windows-amd64.exe" `
             "/DOutputDir=..\..\win-dist" `
-            "/DOutputBase=AgyConnect-Windows-PC-Setup-$rawVersion" `
+            "/DOutputBase=AgyConnect-Windows-PC-Setup" `
             "/DArchAllowed=x64compatible" `
             "/DArch64Bit=x64compatible" `
             "scripts\windows\AgyConnect.iss"
@@ -190,7 +190,7 @@ jobs:
             "/DAppVersion=$cleanVersion" `
             "/DExePath=..\..\base-dist\agyconnect-windows-arm64.exe" `
             "/DOutputDir=..\..\win-dist" `
-            "/DOutputBase=AgyConnect-Windows-Snapdragon-Setup-$rawVersion" `
+            "/DOutputBase=AgyConnect-Windows-Snapdragon-Setup" `
             "/DArchAllowed=arm64" `
             "/DArch64Bit=arm64" `
             "scripts\windows\AgyConnect.iss"
@@ -251,14 +251,14 @@ jobs:
 
             | OS / سیستم‌عامل | File / فایل (Click to Download) | For who? / مناسب چه کسانی؟ |
             |---|---|---|
-            | 🪟 **Windows** (Normal PC / Laptop - Installer) | [⬇️ **AgyConnect-Windows-PC-Setup-${{ github.ref_name }}.exe**](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/AgyConnect-Windows-PC-Setup-${{ github.ref_name }}.exe) | Recommended for most Windows PCs & laptops (Intel / AMD) — installs app & creates Desktop + Start Menu shortcuts |
-            | 🪟 **Windows** (Normal PC / Laptop - Portable) | [⬇️ **AgyConnect-Windows-PC-${{ github.ref_name }}.exe**](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/AgyConnect-Windows-PC-${{ github.ref_name }}.exe) | Portable single-file `.exe` without installer |
-            | 🪟 **Windows** (Snapdragon / Copilot+ PC - Installer) | [⬇️ **AgyConnect-Windows-Snapdragon-Setup-${{ github.ref_name }}.exe**](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/AgyConnect-Windows-Snapdragon-Setup-${{ github.ref_name }}.exe) | Recommended for Surface Pro X & Snapdragon ARM laptops — installs app & creates Desktop + Start Menu shortcuts |
-            | 🪟 **Windows** (Snapdragon / Copilot+ PC - Portable) | [⬇️ **AgyConnect-Windows-Snapdragon-${{ github.ref_name }}.exe**](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/AgyConnect-Windows-Snapdragon-${{ github.ref_name }}.exe) | Portable single-file `.exe` for ARM64 without installer |
-            | 🍎 **macOS** (Apple M-Series) | [⬇️ **AgyConnect-macOS-M-Series-${{ github.ref_name }}.dmg**](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/AgyConnect-macOS-M-Series-${{ github.ref_name }}.dmg) | All M-series Macs (M1, M2, M3, M4, M5, ...). Open DMG and drag `AgyConnect.app` to `Applications` (or run `Install-Mac.command`). |
-            | 🍎 **macOS** (Intel) | [⬇️ **AgyConnect-macOS-Intel-${{ github.ref_name }}.dmg**](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/AgyConnect-macOS-Intel-${{ github.ref_name }}.dmg) | Older Intel Macs. Open DMG and drag `AgyConnect.app` to `Applications` (or run `Install-Mac.command`). |
-            | 🐧 **Linux** (PC / Server) | [⬇️ **AgyConnect-Linux-PC-${{ github.ref_name }}.tar.gz**](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/AgyConnect-Linux-PC-${{ github.ref_name }}.tar.gz) | Standard Linux PCs & servers. Extract and run `Install-Linux.sh`. |
-            | 🐧 **Linux** (ARM / Raspberry Pi) | [⬇️ **AgyConnect-Linux-ARM-${{ github.ref_name }}.tar.gz**](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/AgyConnect-Linux-ARM-${{ github.ref_name }}.tar.gz) | Raspberry Pi & ARM Linux servers |
+            | 🪟 **Windows** (Normal PC / Laptop - Installer) | [⬇️ **AgyConnect-Windows-PC-Setup.exe**](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/AgyConnect-Windows-PC-Setup.exe) | Recommended for most Windows PCs & laptops (Intel / AMD) — installs app & creates Desktop + Start Menu shortcuts |
+            | 🪟 **Windows** (Normal PC / Laptop - Portable) | [⬇️ **AgyConnect-Windows-PC.exe**](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/AgyConnect-Windows-PC.exe) | Portable single-file `.exe` without installer |
+            | 🪟 **Windows** (Snapdragon / Copilot+ PC - Installer) | [⬇️ **AgyConnect-Windows-Snapdragon-Setup.exe**](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/AgyConnect-Windows-Snapdragon-Setup.exe) | Recommended for Surface Pro X & Snapdragon ARM laptops — installs app & creates Desktop + Start Menu shortcuts |
+            | 🪟 **Windows** (Snapdragon / Copilot+ PC - Portable) | [⬇️ **AgyConnect-Windows-Snapdragon.exe**](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/AgyConnect-Windows-Snapdragon.exe) | Portable single-file `.exe` for ARM64 without installer |
+            | 🍎 **macOS** (Apple M-Series) | [⬇️ **AgyConnect-macOS-M-Series.dmg**](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/AgyConnect-macOS-M-Series.dmg) | All M-series Macs (M1, M2, M3, M4, M5, ...). Open DMG and drag `AgyConnect.app` to `Applications` (or run `Install-Mac.command`). |
+            | 🍎 **macOS** (Intel) | [⬇️ **AgyConnect-macOS-Intel.dmg**](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/AgyConnect-macOS-Intel.dmg) | Older Intel Macs. Open DMG and drag `AgyConnect.app` to `Applications` (or run `Install-Mac.command`). |
+            | 🐧 **Linux** (PC / Server) | [⬇️ **AgyConnect-Linux-PC.tar.gz**](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/AgyConnect-Linux-PC.tar.gz) | Standard Linux PCs & servers. Extract and run `Install-Linux.sh`. |
+            | 🐧 **Linux** (ARM / Raspberry Pi) | [⬇️ **AgyConnect-Linux-ARM.tar.gz**](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/AgyConnect-Linux-ARM.tar.gz) | Raspberry Pi & ARM Linux servers |
 
             > **Note:** `agyconnect-*` raw binaries are kept for CLI / auto-updater (`agyconnect update`). macOS `.zip` archives are also attached.
           files: |

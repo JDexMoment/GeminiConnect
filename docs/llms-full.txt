@@ -1,0 +1,100 @@
+# AgyConnect v2 — Complete Documentation (`llms-full.txt`)
+
+> AgyConnect v2 is a single static Go (`CGO_ENABLED=0`) launcher, strict 3-host selective MITM proxy, built-in Xray/V2Ray Anti-DPI VPN scanner, and 4-store atomic multi-account switcher for Google Antigravity (`agy` CLI & Desktop IDE), Gemini API, and Google AI Studio on macOS, Windows, and Linux.
+
+Canonical Docs: https://javadsharifi.github.io/AgyConnect/
+Repository: https://github.com/javadSharifi/AgyConnect
+
+---
+
+## 1. Error Guides
+
+### How to Fix `UNSUPPORTED_LOCATION` in Google Antigravity
+URL: https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html
+
+**Direct answer:** This error means Google has flagged your current IP region or account tier as ineligible for Google Antigravity (`agy` CLI or Desktop). AgyConnect fixes it in one click by routing traffic through a verified Clean-IP or Anti-DPI Xray/V2Ray node while its selective local proxy strips `ineligibleTiers` and `ineligible_tiers` from the `/v1internal:loadCodeAssist` response.
+
+**Steps:**
+1. Download AgyConnect for Windows, macOS, or Linux (or run the 1-line `install.sh` script).
+2. Run AgyConnect — it generates a local-only Root CA on first run and opens the Web Control Center (`127.0.0.1:8990`).
+3. Import your V2Ray/Xray config or subscription, run the Clean-IP / Anti-DPI scanner, and connect to a passing node.
+4. Click **Launch Antigravity** from the dashboard (or run `agy` through the AgyConnect proxy).
+
+**Troubleshooting checklist:**
+- Verify the upstream node passes the built-in Antigravity/Gemini endpoint check (avoid heavily flagged datacenter IPs).
+- Test a personal Google account via the 4-Store Multi-Account Switcher if a managed Workspace account is restricted.
+- Fully quit any pre-existing Antigravity process before launching through AgyConnect.
+- Check live logs or `agyconnect status` to confirm local proxy and CA trust.
+
+---
+
+### Fix `"User location is not supported for the API use"` in Gemini & Antigravity
+URL: https://javadsharifi.github.io/AgyConnect/fix-user-location-not-supported.html
+
+Google checks IP geolocation and ASN reputation for Gemini API, Google AI Studio, and Antigravity. AgyConnect batch-scans `vless://`, `vmess://`, `trojan://`, `ss://`, `socks5://`, `http://`, Base64 subscriptions, and Clean-IP chains (`--base`) directly against Gemini API and Antigravity with Anti-DPI (`chrome` uTLS + TLS fragmentation).
+
+---
+
+### How to Fix `Error 1008` / `HTTP 403` in Google Antigravity
+URL: https://javadsharifi.github.io/AgyConnect/fix-error-1008.html
+
+`Error 1008` and `HTTP 403 Forbidden` occur when Google CloudCode (`cloudcode-pa.googleapis.com`) rejects your session due to a blocked IP, regional restriction, or ineligible account tier. Connect a verified passing node in AgyConnect and launch Antigravity through it; if tied to a specific account, switch accounts cleanly with the 4-Store Atomic Switcher.
+
+---
+
+### How to Fix `400 FAILED_PRECONDITION` in Google Antigravity & Gemini API
+URL: https://javadsharifi.github.io/AgyConnect/fix-400-failed-precondition.html
+
+`400 FAILED_PRECONDITION` indicates Google's regional policy blocked execution for your exit IP's country or ASN. Use AgyConnect's scanner (or Clean-IP chaining) to select a node that passes Gemini API endpoint verification.
+
+---
+
+### Fix `"Your current account is not eligible"` in Google Antigravity
+URL: https://javadsharifi.github.io/AgyConnect/fix-account-not-eligible.html
+
+Appears when `/v1internal:loadCodeAssist` returns `ineligibleTiers` or when the signed-in Google Workspace account lacks Antigravity access. AgyConnect strips `ineligibleTiers` via its selective proxy and lets you atomically switch between Google accounts across OS Keyring, `.gemini`, `app_storage.json`, and SQLite `state.vscdb` with DPAPI/`0600` protection and rollback.
+
+---
+
+## 2. Installation Guides
+
+### Windows (`install-windows.html`)
+URL: https://javadsharifi.github.io/AgyConnect/install-windows.html
+- **64-bit Installer (Setup):** `https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC-Setup.exe`
+- **64-bit Portable:** `https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC.exe`
+- **ARM64 (Snapdragon) Installer:** `https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-Snapdragon-Setup.exe`
+- **SmartScreen:** Click *More info* → *Run anyway* (SHA-256 verifiable via `checksums.txt`).
+
+### macOS (`install-macos.html`)
+URL: https://javadsharifi.github.io/AgyConnect/install-macos.html
+- **1-Line Terminal Install (Recommended):** `curl -fsSL https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/scripts/install.sh | bash && agyconnect`
+- **Apple Silicon `.dmg`:** `https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-M-Series.dmg`
+- **Intel `.dmg`:** `https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-Intel.dmg`
+- **Gatekeeper:** Drag `AgyConnect.app` to `Applications` or run `Install-Mac.command` (or `xattr -dr com.apple.quarantine /Applications/AgyConnect.app`).
+
+### Linux Desktop (`install-linux.html`)
+URL: https://javadsharifi.github.io/AgyConnect/install-linux.html
+- **1-Line Install:** `curl -fsSL https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/scripts/install.sh | bash && agyconnect`
+- **64-bit Archive:** `https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-PC.tar.gz`
+- **ARM64 Archive:** `https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-ARM.tar.gz`
+
+### Headless VPS (`install-vps.html`)
+URL: https://javadsharifi.github.io/AgyConnect/install-vps.html
+- Run `agyconnect menu` for the interactive terminal UI over SSH.
+- Or bind the Web UI remotely with required auth: `agyconnect --listen 0.0.0.0 --password "your-strong-password"` (or forward `127.0.0.1:8990` over SSH).
+
+---
+
+## 3. Security & Privacy Model
+- **Strict 3-Host MITM Allowlist (port 443):** `daily-cloudcode-pa.googleapis.com`, `cloudcode-pa.googleapis.com`, `autopush-cloudcode-pa.googleapis.com`. All other hosts/ports pass through as raw TCP without TLS decryption.
+- **Local-only Root CA:** Generated on first run under `~/.config/agy-proxy/ca/`.
+- **Loopback Web UI:** `127.0.0.1:8990` protected by a per-session 32-char hex bearer token.
+
+---
+
+## 4. Comparison: AgyConnect vs Alternatives (`compare.html`)
+URL: https://javadsharifi.github.io/AgyConnect/compare.html
+- **Manual VPN:** Best if you already have a clean residential VPN IP that works natively and don't need account switching.
+- **`agy-unlock`:** Best if you prefer an open-source unlocker without a bundled Xray/V2Ray Anti-DPI scanner or account switcher.
+- **API Proxies:** Best if you only call Gemini REST API from backend scripts and do not use Antigravity IDE.
+- **AgyConnect:** Best all-in-one single Go binary combining Clean-IP/Anti-DPI Xray scanning, strict 3-host selective proxy, and 4-store atomic account switching across Windows, macOS, Linux, and headless VPS. (License: Open Source, MIT License.)

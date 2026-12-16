@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AgyConnect v2 — Google Antigravity Proxy, Anti-DPI VPN &amp; Multi-Account Switcher</title>
-  <meta name="description" content="AgyConnect v2 is a single-binary Go (CGO_ENABLED=0) launcher, selective 3-host MITM proxy, built-in Xray/V2Ray Anti-DPI VPN scanner, and 4-store atomic multi-account switcher for Google Antigravity (agy CLI &amp; Desktop), Gemini API, and Google AI Studio on Windows, macOS, and Linux. Fixes UNSUPPORTED_LOCATION, User location is not supported for the API use, HTTP 403, 400 FAILED_PRECONDITION, and Error 1008." />
+  <title>AgyConnect — Fix UNSUPPORTED_LOCATION in Google Antigravity</title>
+  <meta name="description" content="Fix UNSUPPORTED_LOCATION and region blocks in Google Antigravity and Gemini API. 1-click launcher with selective local proxy, built-in Xray/V2Ray anti-DPI VPN, clean-IP checker and safe multi-account switcher for Windows, macOS and Linux." />
   <meta name="keywords" content="AgyConnect, Google Antigravity proxy, UNSUPPORTED_LOCATION, User location is not supported for the API use, Error 1008, 400 FAILED_PRECONDITION, Antigravity region bypass, Antigravity account switcher, V2Ray Xray Anti-DPI, Gemini API proxy, Google AI Studio proxy" />
   <link rel="canonical" href="https://javadsharifi.github.io/AgyConnect/" />
   <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://javadsharifi.github.io/AgyConnect/llms.txt" />
@@ -30,7 +30,7 @@
         "name": "AgyConnect v2",
         "operatingSystem": "Windows, macOS, Linux",
         "applicationCategory": "DeveloperApplication",
-        "softwareVersion": "2.2.2",
+        "softwareVersion": "2.3.5",
         "url": "https://javadsharifi.github.io/AgyConnect/",
         "downloadUrl": "https://github.com/javadSharifi/AgyConnect/releases/latest",
         "codeRepository": "https://github.com/javadSharifi/AgyConnect",
@@ -63,10 +63,10 @@
           },
           {
             "@type": "Question",
-            "name": "How do I install AgyConnect on macOS, Linux, or Windows?",
+            "name": "How does the 4-Store Multi-Account Switcher work?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Download AgyConnect-Windows-PC.exe on Windows, or run curl -fsSL https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/scripts/install.sh | bash on macOS and Linux."
+              "text": "It snapshots and atomically syncs OS Keyring, .gemini files, app_storage.json, and SQLite state.vscdb under OS file locks with DPAPI/0600 protection and automatic rollback."
             }
           }
         ]
@@ -276,12 +276,12 @@
           </div>
 
           <!-- Main Headline -->
-          <h1 class="text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-tight leading-[1.08] text-white">
-            Your AI Workspace.<br />
-            <span class="bg-gradient-to-r from-[#22d3ee] via-[#3b82f6] to-[#8b5cf6] bg-clip-text text-transparent">
-              Without Borders.
-            </span>
+          <h1 class="text-3xl sm:text-4xl lg:text-[46px] font-extrabold tracking-tight leading-[1.12] text-white">
+            Fix <span class="bg-gradient-to-r from-[#22d3ee] via-[#3b82f6] to-[#8b5cf6] bg-clip-text text-transparent">UNSUPPORTED_LOCATION</span> in Google Antigravity
           </h1>
+          <p class="text-lg sm:text-xl font-semibold text-cyan-300/90">
+            Your AI Workspace. Without Borders.
+          </p>
 
           <!-- Subtitle -->
           <p class="text-slate-300/90 text-base sm:text-lg leading-relaxed max-w-lg">
@@ -1259,12 +1259,20 @@
 
         <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-300" aria-label="Footer Navigation">
           <a href="#features" class="hover:text-white transition-colors">Features</a>
+          <a href="https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html" class="hover:text-white transition-colors">Fix UNSUPPORTED_LOCATION</a>
+          <a href="https://javadsharifi.github.io/AgyConnect/install-windows.html" class="hover:text-white transition-colors">Windows</a>
+          <a href="https://javadsharifi.github.io/AgyConnect/install-macos.html" class="hover:text-white transition-colors">macOS</a>
+          <a href="https://javadsharifi.github.io/AgyConnect/install-linux.html" class="hover:text-white transition-colors">Linux</a>
+          <a href="https://javadsharifi.github.io/AgyConnect/install-vps.html" class="hover:text-white transition-colors">VPS</a>
+          <a href="https://javadsharifi.github.io/AgyConnect/compare.html" class="hover:text-white transition-colors">Compare</a>
+          <a href="https://javadsharifi.github.io/AgyConnect/blog-selective-mitm-proxy.html" class="hover:text-white transition-colors">Architecture Blog</a>
           <a href="#security" class="hover:text-white transition-colors">Security</a>
           <a href="https://github.com/javadSharifi/AgyConnect/blob/main/README.fa.md" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">فارسی</a>
           <button type="button" onclick="openFaqModal()" class="hover:text-white transition-colors">FAQ</button>
           <a href="https://github.com/javadSharifi/AgyConnect/releases" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Releases</a>
           <a href="https://pkg.go.dev/github.com/javadSharifi/AgyConnect/v2" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">pkg.go.dev</a>
           <a href="https://javadsharifi.github.io/AgyConnect/llms.txt" class="hover:text-white transition-colors">llms.txt</a>
+          <a href="https://javadsharifi.github.io/AgyConnect/llms-full.txt" class="hover:text-white transition-colors">llms-full.txt</a>
         </nav>
 
         <div class="text-xs text-slate-400 flex items-center gap-1.5">

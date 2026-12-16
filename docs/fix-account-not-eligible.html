@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fix "Your current account is not eligible" in Google Antigravity</title>
+  <meta name="description" content="Seeing &quot;Your current account is not eligible&quot; in Google Antigravity? Learn why it happens and how AgyConnect's selective proxy and 4-store account switcher fix it." />
+  <link rel="canonical" href="https://javadsharifi.github.io/AgyConnect/fix-account-not-eligible.html" />
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://javadsharifi.github.io/AgyConnect/llms.txt" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://javadsharifi.github.io/AgyConnect/fix-account-not-eligible.html" />
+  <meta property="og:title" content="Fix &quot;Your current account is not eligible&quot; in Google Antigravity" />
+  <meta property="og:description" content="Fix Your current account is not eligible in Google Antigravity using AgyConnect's selective proxy and 4-Store Atomic Multi-Account Switcher." />
+  <meta property="og:image" content="https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/assets/social-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Fix &quot;Your current account is not eligible&quot; in Google Antigravity" />
+  <meta name="twitter:description" content="Fix Your current account is not eligible in Google Antigravity in one click." />
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/assets/social-preview.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "Fix \"Your current account is not eligible\" in Google Antigravity",
+        "description": "Why \"Your current account is not eligible\" happens in Google Antigravity and how to fix it with AgyConnect.",
+        "url": "https://javadsharifi.github.io/AgyConnect/fix-account-not-eligible.html",
+        "dateModified": "2026-12-16",
+        "author": { "@type": "Person", "name": "Javad Sharifi", "url": "https://github.com/javadSharifi" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why does Google Antigravity say \"Your current account is not eligible\"?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Google CloudCode returns ineligibleTiers in /v1internal:loadCodeAssist when your account is a restricted Workspace account, flagged by region, or lacks an eligible tier."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does AgyConnect's 4-Store Multi-Account Switcher help?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It snapshots and atomically switches OS Keyring, .gemini files, app_storage.json, and SQLite state.vscdb so you can swap to an eligible Google account without corrupting your session."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does AgyConnect protect stored account credentials?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Account snapshots are protected with Windows DPAPI or 0600 file permissions and atomic rollback."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }, colors: { abyss: '#040814', surface: '#0a1122' } } } };
+  </script>
+</head>
+<body class="bg-abyss text-slate-200 font-sans antialiased selection:bg-cyan-500/30 selection:text-white">
+  <header class="sticky top-0 z-40 border-b border-slate-800/70 bg-abyss/85 backdrop-blur-xl">
+    <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
+      <a href="https://javadsharifi.github.io/AgyConnect/" class="flex items-center gap-2.5">
+        <span class="text-white font-bold text-lg tracking-tight">AgyConnect</span>
+        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-blue-500/15 text-blue-400 border border-blue-400/30 leading-none">Docs</span>
+      </a>
+      <nav class="flex items-center gap-5 text-sm font-medium text-slate-300">
+        <a href="https://javadsharifi.github.io/AgyConnect/" class="hover:text-white transition-colors">Home</a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html" class="hover:text-white transition-colors">UNSUPPORTED_LOCATION</a>
+        <a href="#faq" class="hover:text-white transition-colors">FAQ</a>
+        <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-slate-700/80 text-white transition-all">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-5 py-12 sm:py-16 space-y-12">
+    <section class="space-y-5">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-semibold">
+        Error Guide · Google Antigravity &amp; Account Switcher
+      </div>
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
+        Fix <span class="bg-gradient-to-r from-[#22d3ee] via-[#3b82f6] to-[#8b5cf6] bg-clip-text text-transparent">"Your current account is not eligible"</span> in Google Antigravity
+      </h1>
+      <div class="p-5 rounded-2xl bg-[#0a1224] border border-cyan-500/30 text-slate-200 text-base sm:text-lg leading-relaxed">
+        <strong>Direct answer:</strong> The message <code>"Your current account is not eligible"</code> appears when Google Antigravity receives <code>ineligibleTiers</code> from <code>/v1internal:loadCodeAssist</code> due to your IP region or account type. <strong>AgyConnect</strong> fixes region-based blocks by stripping <code>ineligibleTiers</code> through its selective local proxy, and lets you safely swap to an eligible Google account using its 4-Store Atomic Multi-Account Switcher.
+      </div>
+      <div class="flex flex-wrap gap-3 pt-1">
+        <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC-Setup.exe" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition-colors">Download for Windows</a>
+        <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-M-Series.dmg" class="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-slate-700 text-white font-semibold text-sm transition-colors">Download for macOS</a>
+        <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-PC.tar.gz" class="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-slate-700 text-white font-semibold text-sm transition-colors">Download for Linux</a>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">Why "Your current account is not eligible" happens</h2>
+      <p class="text-slate-300 leading-relaxed">
+        There are two common causes: either Google flagged your current IP region (causing <code>loadCodeAssist</code> to return <code>ineligibleTiers</code>), or the signed-in Google account itself is a restricted Google Workspace / enterprise account without Antigravity access.
+      </p>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">Fix it step by step</h2>
+      <ol class="space-y-3 list-decimal list-inside text-slate-300 leading-relaxed">
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">Install AgyConnect: <a href="https://javadsharifi.github.io/AgyConnect/install-windows.html" class="text-cyan-400 hover:underline">Windows</a>, <a href="https://javadsharifi.github.io/AgyConnect/install-macos.html" class="text-cyan-400 hover:underline">macOS</a>, <a href="https://javadsharifi.github.io/AgyConnect/install-linux.html" class="text-cyan-400 hover:underline">Linux</a>, or <a href="https://javadsharifi.github.io/AgyConnect/install-vps.html" class="text-cyan-400 hover:underline">VPS</a>.</li>
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">Connect a healthy node in AgyConnect and launch Antigravity through it so the selective proxy strips <code>ineligibleTiers</code>.</li>
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">If the account itself is restricted (e.g., managed Workspace), use AgyConnect's <strong>Multi-Account Switcher</strong> to switch to a personal Google account without losing your session state.</li>
+      </ol>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">Related errors</h2>
+      <div class="grid sm:grid-cols-2 gap-3 text-sm">
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html" class="p-4 rounded-xl bg-[#0a1224] hover:bg-[#0f1a33] border border-slate-800 hover:border-cyan-500/40 transition-all">
+          <div class="font-semibold text-white">UNSUPPORTED_LOCATION</div>
+          <div class="text-xs text-slate-400 mt-1">Fix Google Antigravity IDE &amp; agy CLI region blocks</div>
+        </a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-user-location-not-supported.html" class="p-4 rounded-xl bg-[#0a1224] hover:bg-[#0f1a33] border border-slate-800 hover:border-cyan-500/40 transition-all">
+          <div class="font-semibold text-white">User location is not supported for the API use</div>
+          <div class="text-xs text-slate-400 mt-1">Fix Gemini API &amp; Antigravity location blocks</div>
+        </a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-error-1008.html" class="p-4 rounded-xl bg-[#0a1224] hover:bg-[#0f1a33] border border-slate-800 hover:border-cyan-500/40 transition-all">
+          <div class="font-semibold text-white">Error 1008 / HTTP 403</div>
+          <div class="text-xs text-slate-400 mt-1">Resolve 403 Forbidden and Error 1008 responses</div>
+        </a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-400-failed-precondition.html" class="p-4 rounded-xl bg-[#0a1224] hover:bg-[#0f1a33] border border-slate-800 hover:border-cyan-500/40 transition-all">
+          <div class="font-semibold text-white">400 FAILED_PRECONDITION</div>
+          <div class="text-xs text-slate-400 mt-1">Fix Gemini API region precondition failures</div>
+        </a>
+      </div>
+    </section>
+
+    <section id="faq" class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">Frequently Asked Questions</h2>
+      <div class="space-y-3">
+        <div class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <h3 class="font-semibold text-white mb-1">Why does Google Antigravity say "Your current account is not eligible"?</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Google CloudCode returns ineligibleTiers in /v1internal:loadCodeAssist when your account is a restricted Workspace account, flagged by region, or lacks an eligible tier.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <h3 class="font-semibold text-white mb-1">How does AgyConnect's 4-Store Multi-Account Switcher help?</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">It snapshots and atomically switches OS Keyring, .gemini files, app_storage.json, and SQLite state.vscdb so you can swap to an eligible Google account without corrupting your session.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <h3 class="font-semibold text-white mb-1">Does AgyConnect protect stored account credentials?</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Yes. Account snapshots are protected with Windows DPAPI or 0600 file permissions and atomic rollback.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/70 py-8 text-center text-xs text-slate-400">
+    <div class="max-w-5xl mx-auto px-5 flex flex-wrap items-center justify-between gap-4">
+      <span>AgyConnect · <a href="https://javadsharifi.github.io/AgyConnect/" class="hover:text-white">Docs Home</a></span>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="hover:text-white">GitHub</a>
+        <a href="https://javadsharifi.github.io/AgyConnect/llms.txt" class="hover:text-white">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

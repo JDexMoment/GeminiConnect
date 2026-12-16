@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How a Selective MITM Proxy Fixes UNSUPPORTED_LOCATION Without Decrypting Your Traffic</title>
+  <meta name="description" content="A deep dive into why Google Antigravity throws UNSUPPORTED_LOCATION even behind a VPN, and how AgyConnect fixes it with a strict 3-host selective MITM proxy and raw TCP passthrough." />
+  <link rel="canonical" href="https://javadsharifi.github.io/AgyConnect/blog-selective-mitm-proxy.html" />
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://javadsharifi.github.io/AgyConnect/llms.txt" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://javadsharifi.github.io/AgyConnect/blog-selective-mitm-proxy.html" />
+  <meta property="og:title" content="How a Selective MITM Proxy Fixes UNSUPPORTED_LOCATION Without Decrypting Your Traffic" />
+  <meta property="og:description" content="Why a VPN alone often fails on Google Antigravity, and how a 3-host selective MITM proxy solves UNSUPPORTED_LOCATION safely." />
+  <meta property="og:image" content="https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/assets/social-preview.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "How a Selective MITM Proxy Fixes UNSUPPORTED_LOCATION Without Decrypting Your Traffic",
+    "description": "Technical architecture behind AgyConnect's strict 3-host selective MITM proxy for Google Antigravity.",
+    "url": "https://javadsharifi.github.io/AgyConnect/blog-selective-mitm-proxy.html",
+    "datePublished": "2026-12-16",
+    "dateModified": "2026-12-16",
+    "author": { "@type": "Person", "name": "Javad Sharifi", "url": "https://github.com/javadSharifi" }
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }, colors: { abyss: '#040814', surface: '#0a1122' } } } };
+  </script>
+</head>
+<body class="bg-abyss text-slate-200 font-sans antialiased selection:bg-cyan-500/30 selection:text-white">
+  <header class="sticky top-0 z-40 border-b border-slate-800/70 bg-abyss/85 backdrop-blur-xl">
+    <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
+      <a href="https://javadsharifi.github.io/AgyConnect/" class="flex items-center gap-2.5">
+        <span class="text-white font-bold text-lg tracking-tight">AgyConnect</span>
+        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-purple-500/15 text-purple-300 border border-purple-400/30 leading-none">Engineering</span>
+      </a>
+      <nav class="flex items-center gap-5 text-sm font-medium text-slate-300">
+        <a href="https://javadsharifi.github.io/AgyConnect/" class="hover:text-white transition-colors">Home</a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html" class="hover:text-white transition-colors">Fix UNSUPPORTED_LOCATION</a>
+        <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-slate-700/80 text-white transition-all">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-5 py-12 sm:py-16 space-y-10">
+    <header class="space-y-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-semibold">
+        Engineering Deep Dive · Published December 16, 2026
+      </div>
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
+        How a Selective MITM Proxy Fixes <span class="bg-gradient-to-r from-[#22d3ee] via-[#3b82f6] to-[#8b5cf6] bg-clip-text text-transparent">UNSUPPORTED_LOCATION</span> Without Decrypting Your Traffic
+      </h1>
+      <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+        If you have ever turned on a VPN and still hit <code>UNSUPPORTED_LOCATION</code> in Google Antigravity (<code>agy</code> CLI or Desktop), the problem is rarely just your IP address. Here is what happens on the wire and how a strict 3-host selective MITM proxy solves it without inspecting your general traffic.
+      </p>
+    </header>
+
+    <article class="space-y-8 text-slate-300 leading-relaxed">
+      <section class="space-y-3">
+        <h2 class="text-2xl font-bold text-white">1. The problem: <code>loadCodeAssist</code> and region checks</h2>
+        <p>
+          When Google Antigravity starts, it queries Google CloudCode at <code>/v1internal:loadCodeAssist</code>. That endpoint returns account eligibility metadata, including <code>ineligibleTiers</code> and <code>ineligible_tiers</code> arrays. If Google flags your IP, ASN, or account tier, the IDE locks the workspace with <code>UNSUPPORTED_LOCATION</code>, <code>HTTP 403</code>, or <code>Error 1008</code>.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-2xl font-bold text-white">2. Why a normal VPN alone often fails</h2>
+        <ul class="list-disc list-inside space-y-2">
+          <li><strong>Flagged datacenter IPs:</strong> Many commercial VPNs and VPS subnets are blocked at the ASN level, returning <code>400 FAILED_PRECONDITION</code> or <code>UNSUPPORTED_LOCATION</code>.</li>
+          <li><strong>System proxy bypass:</strong> Electron/IDE processes and background language servers do not always honor system-wide proxy settings consistently.</li>
+          <li><strong>All-or-nothing routing:</strong> Pushing every unrelated HTTPS request through a global VPN slows down git, package managers, and local development.</li>
+        </ul>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-2xl font-bold text-white">3. Architecture: Strict 3-host allowlist + raw TCP passthrough</h2>
+        <p>
+          In <a href="https://github.com/javadSharifi/AgyConnect" class="text-cyan-400 hover:underline">AgyConnect</a>, the local proxy listens on loopback and checks the target hostname and port of every <code>CONNECT</code> tunnel before doing any TLS termination:
+        </p>
+        <pre class="p-4 rounded-xl bg-[#0a1224] border border-slate-800 text-xs sm:text-sm text-cyan-300 overflow-x-auto"><code>Strict MITM Allowlist (port 443 only):
+  1. daily-cloudcode-pa.googleapis.com
+  2. cloudcode-pa.googleapis.com
+  3. autopush-cloudcode-pa.googleapis.com
+
+Everything else (all other hosts &amp; ports):
+  -&gt; Raw TCP passthrough (zero TLS decryption)</code></pre>
+        <p>
+          Only for those 3 CloudCode hosts does AgyConnect terminate TLS using a local-only Root CA generated on first run (<code>~/.config/agy-proxy/ca/</code>) and strip <code>ineligibleTiers</code> / <code>ineligible_tiers</code> from <code>/v1internal:loadCodeAssist</code> responses. Every other domain — banking, email, GitHub, package registries — passes through untouched as raw encrypted TCP.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-2xl font-bold text-white">4. Built-in Clean-IP &amp; Anti-DPI verification</h2>
+        <p>
+          Because a clean upstream IP is still required for Gemini API and AI Studio endpoints, AgyConnect bundles an Xray/V2Ray core and batch-scans <code>vless://</code>, <code>vmess://</code>, <code>trojan://</code>, <code>ss://</code>, <code>socks5://</code>, <code>http://</code>, and Base64 subscriptions (plus Clean-IP chains via <code>--base</code>) with <code>chrome</code> uTLS and TLS fragmentation directly against Antigravity and Gemini endpoints before connecting.
+        </p>
+        <p>
+          The embedded Web Control Center binds strictly to <code>127.0.0.1:8990</code> with a per-session 32-character hex bearer token (and refuses to bind to <code>0.0.0.0</code> without an explicit <code>--password</code>).
+        </p>
+      </section>
+
+      <section class="p-5 rounded-2xl bg-[#0a1224] border border-cyan-500/30 space-y-3">
+        <h2 class="text-lg font-bold text-white">Try it or inspect the source</h2>
+        <p class="text-sm text-slate-300">
+          AgyConnect is a single static Go (<code>CGO_ENABLED=0</code>) binary licensed under the MIT License for Windows, macOS, Linux, and headless VPS.
+        </p>
+        <div class="flex flex-wrap gap-3 text-sm">
+          <a href="https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold transition-colors">Fix UNSUPPORTED_LOCATION Guide</a>
+          <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-slate-700 text-white font-semibold transition-colors">View on GitHub</a>
+        </div>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

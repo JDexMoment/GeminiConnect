@@ -25,8 +25,6 @@
 > **AgyConnect v2 nedir?**  
 > **AgyConnect**, **macOS, Windows ve Linux** için **Google Antigravity** (`agy` CLI ve Masaüstü), **Gemini API** ve **Google AI Studio** üzerinde `UNSUPPORTED_LOCATION`, `"User location is not supported for the API use"`, `HTTP 403`, `400 FAILED_PRECONDITION` ve `Error 1008` bölge kısıtlamalarını çözen; seçici MITM proxy, dahili **Xray/V2Ray Anti-DPI VPN** ve **4-depolu atomik hesap değiştirici** içeren tek ikili Go (`CGO_ENABLED=0`) aracıdır.
 
-> **AgyConnect `UNSUPPORTED_LOCATION` hatasını çözmenize yardımcı olduysa, GitHub'da [⭐ Yıldız (Star)](https://github.com/javadSharifi/AgyConnect) vererek projeyi destekleyebilirsiniz — tamamen ücretsizdir ve diğer geliştiricilerin de çözümü bulmasına yardımcı olur!**
-
 ---
 
 <div align="center">
@@ -41,18 +39,18 @@ Aşağıdan işletim sisteminizi seçin ve **AgyConnect v2**'yi saniyeler içind
 
 | İşletim Sistemi ve Mimari | Doğrudan İndirme | Hedef Cihazlar |
 | :--- | :--- | :--- |
-| 🪟 **Windows (64-bit)** | [⬇️ **İndir: `AgyConnect-Windows-PC.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | Windows 10 / 11 PC ve dizüstü bilgisayarlar (`amd64` — Intel / AMD) |
-| 🪟 **Windows (ARM64)** | [⬇️ **İndir: `AgyConnect-Windows-Snapdragon.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | Surface Pro X ve Snapdragon Copilot+ PC'ler (`arm64`) |
-| 🍎 **macOS (Apple Silicon)** | [⬇️ **İndir: `AgyConnect-macOS-M-Series.zip`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | Apple Silicon Mac'ler (`arm64` — M1, M2, M3, M4, M5+) |
-| 🍎 **macOS (Intel)** | [⬇️ **İndir: `AgyConnect-macOS-Intel.zip`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | Intel işlemcili Mac'ler (`amd64`) |
-| 🐧 **Linux (64-bit)** | [⬇️ **İndir: `AgyConnect-Linux-PC.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | Standart 64-bit Linux masaüstü ve VPS'ler (`amd64`) |
-| 🐧 **Linux (ARM64)** | [⬇️ **İndir: `AgyConnect-Linux-ARM.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | Raspberry Pi ve ARM64 Linux sunucular (`arm64`) |
+| 🪟 **Windows (64-bit)** | [⬇️ **Windows için İndir**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC-Setup.exe) | Windows 10 / 11 (`amd64` — Kurulum; [Portable `.exe`](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC.exe)) |
+| 🪟 **Windows (ARM64)** | [⬇️ **Windows ARM64 için İndir**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-Snapdragon-Setup.exe) | Surface Pro X ve Snapdragon (`arm64` — Kurulum; [Portable `.exe`](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-Snapdragon.exe)) |
+| 🍎 **macOS (Apple Silicon)** | [⬇️ **macOS için İndir**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-M-Series.dmg) | Apple Silicon Mac'ler (`arm64` — `.dmg`) |
+| 🍎 **macOS (Intel)** | [⬇️ **macOS Intel için İndir**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-Intel.dmg) | Intel işlemcili Mac'ler (`amd64` — `.dmg`) |
+| 🐧 **Linux (64-bit)** | [⬇️ **Linux için İndir**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-PC.tar.gz) | Masaüstü ve VPS (`amd64`) |
+| 🐧 **Linux (ARM64)** | [⬇️ **Linux ARM64 için İndir**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-ARM.tar.gz) | Raspberry Pi ve ARM64 sunucular (`arm64`) |
 
-> Tüm sürümler [**GitHub Releases**](https://github.com/javadSharifi/AgyConnect/releases/latest) sayfasında da mevcuttur.
+> Tüm sürümler (macOS `.zip` arşivleri dahil) [**GitHub Releases**](https://github.com/javadSharifi/AgyConnect/releases/latest) sayfasında mevcuttur.
 
 ### 🪟 Windows
-1. [**`AgyConnect-Windows-PC.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest) dosyasını indirin (ARM64 için [**`AgyConnect-Windows-Snapdragon.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest)).
-2. `.exe` dosyasına **çift tıklayın** — terminal gerekmez. Arka plan proxy servisini başlatır ve tarayıcınızda **Web Kontrol Merkezi**ni açar.
+1. **Kurulum (Setup — Önerilen):** Masaüstü ve Başlat Menüsü kısayolları için [**`AgyConnect-Windows-PC-Setup.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC-Setup.exe) (ARM64 için [**`AgyConnect-Windows-Snapdragon-Setup.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-Snapdragon-Setup.exe)) dosyasını indirip kurun.
+2. **Taşınabilir (Portable):** [**`AgyConnect-Windows-PC.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC.exe) (veya [**`AgyConnect-Windows-Snapdragon.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-Snapdragon.exe)) dosyasına **çift tıklayın** — arka plan proxy servisini başlatır ve tarayıcınızda **Web Kontrol Merkezi**ni açar.
 
 ### 🍎 macOS
 **Seçenek A — Tek Satır Terminal Kurulumu (Önerilen — Gatekeeper'ı otomatik ayarlar):**
@@ -61,9 +59,9 @@ curl -fsSL https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/script
 agyconnect
 ```
 
-**Seçenek B — ZIP İndirme:**
-1. [**`AgyConnect-macOS-M-Series.zip`**](https://github.com/javadSharifi/AgyConnect/releases/latest) (veya Intel için [**`AgyConnect-macOS-Intel.zip`**](https://github.com/javadSharifi/AgyConnect/releases/latest)) dosyasını indirip açın.
-2. **`Install-Mac.command`** dosyasına çift tıklayın *(ilk seferde macOS sorarsa: sağ tık → **Aç**)*.
+**Seçenek B — DMG Kurulumu (`.zip` de Releases sayfasında mevcuttur):**
+1. [**`AgyConnect-macOS-M-Series.dmg`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-M-Series.dmg) (veya Intel için [**`AgyConnect-macOS-Intel.dmg`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-Intel.dmg)) dosyasını indirin.
+2. `.dmg` dosyasını açıp **`AgyConnect.app`** uygulamasını **`Applications`** klasörüne sürükleyin veya **`Install-Mac.command`** dosyasına çift tıklayın *(ilk seferde macOS sorarsa: sağ tık → **Aç**)*.
 3. Kurulum karantina özniteliklerini temizler, ikili dosyayı imzalar, `agyconnect`'i kurar, `~/Applications/AgyConnect.app` kısayolunu oluşturur ve Web Kontrol Merkezi'ni açar.
 
 ### 🐧 Linux ve VPS
@@ -74,8 +72,10 @@ agyconnect
 ```
 
 **Seçenek B — Arşiv İndirme:**
-1. [**`AgyConnect-Linux-PC.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest) (veya ARM64 için [**`AgyConnect-Linux-ARM.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest)) dosyasını indirip açın.
+1. [**`AgyConnect-Linux-PC.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-PC.tar.gz) (veya ARM64 için [**`AgyConnect-Linux-ARM.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-ARM.tar.gz)) dosyasını indirip açın.
 2. İkili dosyayı kurmak ve masaüstü kısayolu oluşturmak için **`Install-Linux.sh`** (veya `Start-Linux.sh`) betiğini çalıştırın.
+
+> **AgyConnect `UNSUPPORTED_LOCATION` hatasını çözmenize yardımcı olduysa, GitHub'da [⭐ Yıldız (Star)](https://github.com/javadSharifi/AgyConnect) vererek projeyi destekleyebilirsiniz — tamamen ücretsizdir ve diğer geliştiricilerin de çözümü bulmasına yardımcı olur!**
 
 ---
 
@@ -332,7 +332,7 @@ make build-all
 - **Katkıda Bulunma:** Pull request açmadan önce [CONTRIBUTING.md](CONTRIBUTING.md) ve [INVARIANTS.md](INVARIANTS.md) dosyalarını okuyun.
 - **Güvenlik:** Güvenlik mimarimiz ve gizli güvenlik açığı bildirim süreci için [SECURITY.md](SECURITY.md) dosyasını okuyun.
 - **Topluluk ve Destek:** [Telegram Grubumuza](https://t.me/+oaiLS5lL1bk3OTk0) katılın.
-- **Lisans ve Politika:** **Tüm Hakları Saklıdır** — bkz. [LICENSE](LICENSE). Kod üzerinde değişiklik ve fork yalnızca bu resmi depoya Pull Request ile **katkıda bulunmak** amacıyla yapılabilir; bağımsız fork yayınlamak, yeniden dağıtmak veya **AgyConnect** adını/markasını değiştirmek yasaktır.
+- **Lisans:** **MIT Lisansı** altında Açık Kaynak — bkz. [LICENSE](LICENSE).
 
 ---
 

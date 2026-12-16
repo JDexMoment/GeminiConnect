@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fix "User location is not supported for the API use" in Gemini &amp; Antigravity</title>
+  <meta name="description" content="Seeing &quot;User location is not supported for the API use&quot; in Gemini API, AI Studio, or Google Antigravity? Learn why it happens and fix it in one click with AgyConnect." />
+  <link rel="canonical" href="https://javadsharifi.github.io/AgyConnect/fix-user-location-not-supported.html" />
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://javadsharifi.github.io/AgyConnect/llms.txt" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://javadsharifi.github.io/AgyConnect/fix-user-location-not-supported.html" />
+  <meta property="og:title" content="Fix &quot;User location is not supported for the API use&quot; in Gemini &amp; Antigravity" />
+  <meta property="og:description" content="Fix User location is not supported for the API use in Gemini API, AI Studio, and Google Antigravity using AgyConnect's Clean-IP scanner and selective proxy." />
+  <meta property="og:image" content="https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/assets/social-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Fix &quot;User location is not supported for the API use&quot; in Gemini &amp; Antigravity" />
+  <meta name="twitter:description" content="Fix User location is not supported for the API use in Gemini API and Google Antigravity in one click." />
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/assets/social-preview.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "Fix \"User location is not supported for the API use\" in Gemini & Antigravity",
+        "description": "Why \"User location is not supported for the API use\" happens in Gemini API and Google Antigravity, and how to fix it with AgyConnect.",
+        "url": "https://javadsharifi.github.io/AgyConnect/fix-user-location-not-supported.html",
+        "dateModified": "2026-12-16",
+        "author": { "@type": "Person", "name": "Javad Sharifi", "url": "https://github.com/javadSharifi" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why does Gemini API return \"User location is not supported for the API use\"?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Google checks the IP geolocation and ASN reputation of every request to Gemini API, Google AI Studio, and Antigravity. Requests from restricted regions or flagged datacenter IPs are blocked."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does AgyConnect fix this error?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "AgyConnect batch-scans your V2Ray/Xray or Clean-IP nodes directly against Gemini API and Antigravity endpoints with Anti-DPI uTLS/fragmentation and routes traffic through a verified clean node."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does AgyConnect require Python or OpenSSL?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. AgyConnect is a single static Go binary for Windows, macOS, and Linux with zero runtime dependencies."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }, colors: { abyss: '#040814', surface: '#0a1122' } } } };
+  </script>
+</head>
+<body class="bg-abyss text-slate-200 font-sans antialiased selection:bg-cyan-500/30 selection:text-white">
+  <header class="sticky top-0 z-40 border-b border-slate-800/70 bg-abyss/85 backdrop-blur-xl">
+    <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
+      <a href="https://javadsharifi.github.io/AgyConnect/" class="flex items-center gap-2.5">
+        <span class="text-white font-bold text-lg tracking-tight">AgyConnect</span>
+        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-blue-500/15 text-blue-400 border border-blue-400/30 leading-none">Docs</span>
+      </a>
+      <nav class="flex items-center gap-5 text-sm font-medium text-slate-300">
+        <a href="https://javadsharifi.github.io/AgyConnect/" class="hover:text-white transition-colors">Home</a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html" class="hover:text-white transition-colors">UNSUPPORTED_LOCATION</a>
+        <a href="#faq" class="hover:text-white transition-colors">FAQ</a>
+        <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-slate-700/80 text-white transition-all">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-5 py-12 sm:py-16 space-y-12">
+    <section class="space-y-5">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-semibold">
+        Error Guide · Gemini API, AI Studio &amp; Antigravity
+      </div>
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
+        Fix <span class="bg-gradient-to-r from-[#22d3ee] via-[#3b82f6] to-[#8b5cf6] bg-clip-text text-transparent">"User location is not supported for the API use"</span> in Gemini &amp; Antigravity
+      </h1>
+      <div class="p-5 rounded-2xl bg-[#0a1224] border border-cyan-500/30 text-slate-200 text-base sm:text-lg leading-relaxed">
+        <strong>Direct answer:</strong> The error <code>"User location is not supported for the API use"</code> means Google's Gemini API or Antigravity backend detected a restricted region or flagged datacenter IP on your connection. <strong>AgyConnect</strong> fixes it in one click by testing your proxy pool directly against Google's AI endpoints and routing only the required traffic through a verified Clean-IP node.
+      </div>
+      <div class="flex flex-wrap gap-3 pt-1">
+        <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC-Setup.exe" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition-colors">Download for Windows</a>
+        <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-M-Series.dmg" class="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-slate-700 text-white font-semibold text-sm transition-colors">Download for macOS</a>
+        <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-PC.tar.gz" class="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-slate-700 text-white font-semibold text-sm transition-colors">Download for Linux</a>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">Why "User location is not supported for the API use" happens</h2>
+      <p class="text-slate-300 leading-relaxed">
+        Google restricts Gemini API, Google AI Studio, and Google Antigravity access by both country-level IP geolocation and ASN reputation. Even if you use a standard VPN or cloud VPS, Google frequently rejects shared datacenter IP ranges with HTTP 400 / <code>"User location is not supported for the API use"</code>.
+      </p>
+      <p class="text-slate-300 leading-relaxed">
+        AgyConnect includes a built-in Xray/V2Ray scanner with Anti-DPI (<code>chrome</code> uTLS and TLS fragmentation) and Clean-IP chaining (<code>--base</code>) that verifies each node directly against Gemini API and Antigravity before connecting.
+      </p>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">Fix it step by step</h2>
+      <ol class="space-y-3 list-decimal list-inside text-slate-300 leading-relaxed">
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">Install AgyConnect for your OS: <a href="https://javadsharifi.github.io/AgyConnect/install-windows.html" class="text-cyan-400 hover:underline">Windows</a>, <a href="https://javadsharifi.github.io/AgyConnect/install-macos.html" class="text-cyan-400 hover:underline">macOS</a>, <a href="https://javadsharifi.github.io/AgyConnect/install-linux.html" class="text-cyan-400 hover:underline">Linux</a>, or <a href="https://javadsharifi.github.io/AgyConnect/install-vps.html" class="text-cyan-400 hover:underline">Headless VPS</a>.</li>
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">Import your proxy links or subscription and run the <strong>Clean-IP / Gemini API Scanner</strong> in the Web Control Center.</li>
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">Connect to a node marked healthy for both Gemini API and Antigravity, then launch your IDE or CLI tool through AgyConnect.</li>
+      </ol>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">If it still fails, check these</h2>
+      <ul class="space-y-3 text-slate-300">
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800"><strong class="text-white">Try Clean-IP chaining:</strong> Combine a clean Cloudflare/CDN IP with your upstream node using AgyConnect's Clean-IP scanner.</li>
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800"><strong class="text-white">Verify your CLI/SDK uses the local proxy:</strong> Point <code>HTTPS_PROXY</code> or launch <code>agy</code> directly via AgyConnect so requests do not bypass the tunnel.</li>
+      </ul>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">Related errors</h2>
+      <div class="grid sm:grid-cols-2 gap-3 text-sm">
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html" class="p-4 rounded-xl bg-[#0a1224] hover:bg-[#0f1a33] border border-slate-800 hover:border-cyan-500/40 transition-all">
+          <div class="font-semibold text-white">UNSUPPORTED_LOCATION</div>
+          <div class="text-xs text-slate-400 mt-1">Fix Google Antigravity IDE &amp; agy CLI region blocks</div>
+        </a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-400-failed-precondition.html" class="p-4 rounded-xl bg-[#0a1224] hover:bg-[#0f1a33] border border-slate-800 hover:border-cyan-500/40 transition-all">
+          <div class="font-semibold text-white">400 FAILED_PRECONDITION</div>
+          <div class="text-xs text-slate-400 mt-1">Fix Gemini API region precondition failures</div>
+        </a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-error-1008.html" class="p-4 rounded-xl bg-[#0a1224] hover:bg-[#0f1a33] border border-slate-800 hover:border-cyan-500/40 transition-all">
+          <div class="font-semibold text-white">Error 1008 / HTTP 403</div>
+          <div class="text-xs text-slate-400 mt-1">Resolve 403 Forbidden and Error 1008 responses</div>
+        </a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-account-not-eligible.html" class="p-4 rounded-xl bg-[#0a1224] hover:bg-[#0f1a33] border border-slate-800 hover:border-cyan-500/40 transition-all">
+          <div class="font-semibold text-white">Your current account is not eligible</div>
+          <div class="text-xs text-slate-400 mt-1">Switch or recover blocked Antigravity accounts</div>
+        </a>
+      </div>
+    </section>
+
+    <section id="faq" class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">Frequently Asked Questions</h2>
+      <div class="space-y-3">
+        <div class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <h3 class="font-semibold text-white mb-1">Why does Gemini API return "User location is not supported for the API use"?</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Google checks the IP geolocation and ASN reputation of every request to Gemini API, Google AI Studio, and Antigravity. Requests from restricted regions or flagged datacenter IPs are blocked.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <h3 class="font-semibold text-white mb-1">How does AgyConnect fix this error?</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">AgyConnect batch-scans your V2Ray/Xray or Clean-IP nodes directly against Gemini API and Antigravity endpoints with Anti-DPI uTLS/fragmentation and routes traffic through a verified clean node.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <h3 class="font-semibold text-white mb-1">Does AgyConnect require Python or OpenSSL?</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">No. AgyConnect is a single static Go binary for Windows, macOS, and Linux with zero runtime dependencies.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/70 py-8 text-center text-xs text-slate-400">
+    <div class="max-w-5xl mx-auto px-5 flex flex-wrap items-center justify-between gap-4">
+      <span>AgyConnect · <a href="https://javadsharifi.github.io/AgyConnect/" class="hover:text-white">Docs Home</a></span>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="hover:text-white">GitHub</a>
+        <a href="https://javadsharifi.github.io/AgyConnect/llms.txt" class="hover:text-white">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

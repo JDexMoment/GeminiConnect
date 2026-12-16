@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Fix UNSUPPORTED_LOCATION in Google Antigravity</title>
+  <meta name="description" content="Seeing UNSUPPORTED_LOCATION in Google Antigravity or agy CLI? Why it happens, and how to fix it in one click with AgyConnect's selective local proxy and built-in anti-DPI VPN." />
+  <link rel="canonical" href="https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html" />
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://javadsharifi.github.io/AgyConnect/llms.txt" />
+
+  <!-- Open Graph / Twitter -->
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html" />
+  <meta property="og:title" content="How to Fix UNSUPPORTED_LOCATION in Google Antigravity" />
+  <meta property="og:description" content="Seeing UNSUPPORTED_LOCATION in Google Antigravity or agy CLI? Why it happens, and how to fix it in one click with AgyConnect's selective local proxy and built-in anti-DPI VPN." />
+  <meta property="og:image" content="https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/assets/social-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How to Fix UNSUPPORTED_LOCATION in Google Antigravity" />
+  <meta name="twitter:description" content="Why UNSUPPORTED_LOCATION happens in Google Antigravity and how to fix it in one click with AgyConnect." />
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/assets/social-preview.png" />
+
+  <!-- Structured Data (TechArticle + FAQPage) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "How to Fix UNSUPPORTED_LOCATION in Google Antigravity",
+        "description": "Seeing UNSUPPORTED_LOCATION in Google Antigravity or agy CLI? Why it happens, and how to fix it in one click with AgyConnect's selective local proxy and built-in anti-DPI VPN.",
+        "url": "https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html",
+        "dateModified": "2026-12-16",
+        "author": {
+          "@type": "Person",
+          "name": "Javad Sharifi",
+          "url": "https://github.com/javadSharifi"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why do I still see UNSUPPORTED_LOCATION even when my VPN is turned on?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Google Antigravity checks both your exit IP reputation and the ineligibleTiers array returned by /v1internal:loadCodeAssist. Many datacenter VPN IPs are flagged, or Antigravity ignores system proxy settings unless launched through AgyConnect's selective local proxy."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does AgyConnect decrypt all my HTTPS traffic to fix UNSUPPORTED_LOCATION?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. AgyConnect enforces a strict 3-host MITM allowlist (daily-cloudcode-pa.googleapis.com, cloudcode-pa.googleapis.com, and autopush-cloudcode-pa.googleapis.com on port 443). All other domains pass through untouched as raw TCP."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which operating systems are supported?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "AgyConnect runs as a single static Go binary with zero Python or OpenSSL dependencies on Windows (64-bit and ARM64), macOS (Apple Silicon and Intel), and Linux Desktop or headless VPS."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: { abyss: '#040814', surface: '#0a1122' }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-abyss text-slate-200 font-sans antialiased selection:bg-cyan-500/30 selection:text-white">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/70 bg-abyss/85 backdrop-blur-xl">
+    <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
+      <a href="https://javadsharifi.github.io/AgyConnect/" class="flex items-center gap-2.5">
+        <span class="text-white font-bold text-lg tracking-tight">AgyConnect</span>
+        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-blue-500/15 text-blue-400 border border-blue-400/30 leading-none">Docs</span>
+      </a>
+      <nav class="flex items-center gap-5 text-sm font-medium text-slate-300">
+        <a href="https://javadsharifi.github.io/AgyConnect/" class="hover:text-white transition-colors">Home</a>
+        <a href="#steps" class="hover:text-white transition-colors">Steps</a>
+        <a href="#troubleshooting" class="hover:text-white transition-colors">Troubleshooting</a>
+        <a href="#faq" class="hover:text-white transition-colors">FAQ</a>
+        <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-slate-700/80 text-white transition-all">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-5 py-12 sm:py-16 space-y-12">
+    <!-- Hero & Direct 2-Sentence Answer -->
+    <section class="space-y-5">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-semibold">
+        Error Guide · Google Antigravity &amp; agy CLI
+      </div>
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
+        How to Fix <span class="bg-gradient-to-r from-[#22d3ee] via-[#3b82f6] to-[#8b5cf6] bg-clip-text text-transparent">UNSUPPORTED_LOCATION</span> in Google Antigravity
+      </h1>
+      <div class="p-5 rounded-2xl bg-[#0a1224] border border-cyan-500/30 text-slate-200 text-base sm:text-lg leading-relaxed">
+        <strong>Direct answer:</strong> This error means Google has flagged your current IP region or account tier as ineligible for Google Antigravity (<code>agy</code> CLI or Desktop). <strong>AgyConnect</strong> fixes it in one click by routing traffic through a verified Clean-IP or Anti-DPI Xray/V2Ray node while its selective local proxy strips <code>ineligibleTiers</code> from the <code>/v1internal:loadCodeAssist</code> response.
+      </div>
+      <div class="flex flex-wrap gap-3 pt-1">
+        <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC-Setup.exe" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition-colors">Download for Windows</a>
+        <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-M-Series.dmg" class="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-slate-700 text-white font-semibold text-sm transition-colors">Download for macOS</a>
+        <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-PC.tar.gz" class="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-slate-700 text-white font-semibold text-sm transition-colors">Download for Linux</a>
+      </div>
+    </section>
+
+    <!-- 1. What UNSUPPORTED_LOCATION means -->
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">What UNSUPPORTED_LOCATION means</h2>
+      <p class="text-slate-300 leading-relaxed">
+        When Google Antigravity IDE or <code>agy</code> CLI starts, it calls Google's internal CloudCode endpoint (<code>/v1internal:loadCodeAssist</code> on <code>cloudcode-pa.googleapis.com</code>). If the server detects an unsupported region, a flagged datacenter IP, or an ineligible tier, the JSON response includes <code>ineligibleTiers</code> / <code>ineligible_tiers</code> with the reason <code>UNSUPPORTED_LOCATION</code>, blocking the workspace from loading.
+      </p>
+      <p class="text-slate-300 leading-relaxed">
+        Even with a normal VPN enabled, Antigravity's Electron/IDE network stack often leaks direct connections or hits a datacenter IP that Google still rejects. AgyConnect solves both halves at once: it scans for a clean upstream node and runs a strict 3-host selective local MITM proxy that cleans the <code>loadCodeAssist</code> response without touching any unrelated HTTPS traffic. <a href="https://javadsharifi.github.io/AgyConnect/blog-selective-mitm-proxy.html" class="text-cyan-400 hover:underline">Read the architecture deep dive →</a>
+      </p>
+    </section>
+
+    <!-- 2. Fix it step by step -->
+    <section id="steps" class="space-y-5">
+      <h2 class="text-2xl font-bold text-white">Fix it step by step</h2>
+      <ol class="space-y-4 list-decimal list-inside text-slate-300 leading-relaxed">
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <strong class="text-white">Download AgyConnect:</strong> Grab the installer for <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC-Setup.exe" class="text-cyan-400 hover:underline">Windows</a>, <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-M-Series.dmg" class="text-cyan-400 hover:underline">macOS (.dmg)</a>, or <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-PC.tar.gz" class="text-cyan-400 hover:underline">Linux</a> — or install via terminal on macOS/Linux:
+          <pre class="mt-2 p-3 rounded-lg bg-abyss border border-slate-800 text-xs text-cyan-300 overflow-x-auto"><code>curl -fsSL https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/scripts/install.sh | bash
+agyconnect</code></pre>
+        </li>
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <strong class="text-white">Run AgyConnect:</strong> Launch the app. It generates a local-only Root CA on first run and opens the Web Control Center in your browser.
+        </li>
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <strong class="text-white">Connect a verified node:</strong> Paste your V2Ray/Xray link or subscription (<code>vless://</code>, <code>vmess://</code>, <code>trojan://</code>, <code>ss://</code>, <code>socks5://</code>), run the Clean-IP / Anti-DPI scanner, and connect to a node that passes the Antigravity endpoint check.
+        </li>
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <strong class="text-white">Launch Google Antigravity:</strong> Click <strong>Launch Antigravity</strong> from the AgyConnect dashboard (or run <code>agy</code> through the AgyConnect proxy). The workspace loads without <code>UNSUPPORTED_LOCATION</code>.
+        </li>
+      </ol>
+      <figure class="rounded-2xl overflow-hidden border border-slate-800 bg-[#0a1224]">
+        <img src="https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/assets/dashboard.jpg" alt="AgyConnect v2 Web Control Center — Dashboard, VPN Pool &amp; Multi-Account Switcher" class="w-full h-auto" loading="lazy" />
+        <figcaption class="px-4 py-2.5 text-xs text-slate-400 border-t border-slate-800">
+          AgyConnect Web Control Center showing proxy status, Clean-IP/Anti-DPI VPN pool, and multi-account switcher.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- 3. Troubleshooting checklist -->
+    <section id="troubleshooting" class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">If it still fails, check these</h2>
+      <ul class="space-y-3 text-slate-300">
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <strong class="text-white">1. Verify the upstream node is actually clean:</strong> Run the built-in scanner in AgyConnect and pick a node with a green Antigravity / Gemini pass status (avoid heavily shared datacenter IPs).
+        </li>
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <strong class="text-white">2. Check your Google account eligibility:</strong> Some Google Workspace or freshly flagged accounts remain restricted regardless of IP. Use AgyConnect's 4-Store Multi-Account Switcher to test a standard personal Google account.
+        </li>
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <strong class="text-white">3. Fully quit and relaunch Antigravity:</strong> Make sure no background Antigravity process is still running from before you enabled AgyConnect, then launch it fresh through AgyConnect.
+        </li>
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <strong class="text-white">4. Inspect the logs:</strong> Check the live log panel in the Web Control Center (or run <code>agyconnect status</code>) to confirm traffic is hitting the local proxy and the Root CA is trusted.
+        </li>
+      </ul>
+    </section>
+
+    <!-- 4. Related errors -->
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">Related errors</h2>
+      <div class="grid sm:grid-cols-2 gap-3 text-sm">
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-user-location-not-supported.html" class="p-4 rounded-xl bg-[#0a1224] hover:bg-[#0f1a33] border border-slate-800 hover:border-cyan-500/40 transition-all">
+          <div class="font-semibold text-white">User location is not supported for the API use</div>
+          <div class="text-xs text-slate-400 mt-1">Fix Gemini API &amp; Antigravity location blocks</div>
+        </a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-error-1008.html" class="p-4 rounded-xl bg-[#0a1224] hover:bg-[#0f1a33] border border-slate-800 hover:border-cyan-500/40 transition-all">
+          <div class="font-semibold text-white">Error 1008 / HTTP 403</div>
+          <div class="text-xs text-slate-400 mt-1">Resolve 403 Forbidden and Error 1008 responses</div>
+        </a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-400-failed-precondition.html" class="p-4 rounded-xl bg-[#0a1224] hover:bg-[#0f1a33] border border-slate-800 hover:border-cyan-500/40 transition-all">
+          <div class="font-semibold text-white">400 FAILED_PRECONDITION</div>
+          <div class="text-xs text-slate-400 mt-1">Fix Gemini API region precondition failures</div>
+        </a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-account-not-eligible.html" class="p-4 rounded-xl bg-[#0a1224] hover:bg-[#0f1a33] border border-slate-800 hover:border-cyan-500/40 transition-all">
+          <div class="font-semibold text-white">Your current account is not eligible</div>
+          <div class="text-xs text-slate-400 mt-1">Switch or recover blocked Antigravity accounts</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 5. FAQ (mirrors JSON-LD FAQPage) -->
+    <section id="faq" class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">Frequently Asked Questions</h2>
+      <div class="space-y-3">
+        <div class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <h3 class="font-semibold text-white mb-1">Why do I still see UNSUPPORTED_LOCATION even when my VPN is turned on?</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Google Antigravity checks both your exit IP reputation and the <code>ineligibleTiers</code> array returned by <code>/v1internal:loadCodeAssist</code>. Many datacenter VPN IPs are flagged, or Antigravity ignores system proxy settings unless launched through AgyConnect's selective local proxy.
+          </p>
+        </div>
+        <div class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <h3 class="font-semibold text-white mb-1">Does AgyConnect decrypt all my HTTPS traffic to fix UNSUPPORTED_LOCATION?</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            No. AgyConnect enforces a strict 3-host MITM allowlist (<code>daily-cloudcode-pa.googleapis.com</code>, <code>cloudcode-pa.googleapis.com</code>, and <code>autopush-cloudcode-pa.googleapis.com</code> on port 443). All other domains pass through untouched as raw TCP.
+          </p>
+        </div>
+        <div class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <h3 class="font-semibold text-white mb-1">Which operating systems are supported?</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            AgyConnect runs as a single static Go binary with zero Python or OpenSSL dependencies on Windows (64-bit and ARM64), macOS (Apple Silicon and Intel), and Linux Desktop or headless VPS.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/70 py-8 text-center text-xs text-slate-400">
+    <div class="max-w-5xl mx-auto px-5 flex flex-wrap items-center justify-between gap-4">
+      <span>AgyConnect · <a href="https://javadsharifi.github.io/AgyConnect/" class="hover:text-white">Docs Home</a></span>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="hover:text-white">GitHub</a>
+        <a href="https://github.com/javadSharifi/AgyConnect/releases/latest" target="_blank" rel="noopener noreferrer" class="hover:text-white">Releases</a>
+        <a href="https://javadsharifi.github.io/AgyConnect/llms.txt" class="hover:text-white">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

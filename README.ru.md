@@ -25,8 +25,6 @@
 > **Что такое AgyConnect v2?**  
 > **AgyConnect** — это единый статический бинарник на Go (`CGO_ENABLED=0`) с выборочным локальным прокси, встроенным **Xray/V2Ray VPN с Anti-DPI** и **атомарным переключателем аккаунтов** для **Google Antigravity** (`agy` CLI и Desktop), **Gemini API** и **Google AI Studio** на **macOS, Windows и Linux**. Решает ошибки региональных ограничений `UNSUPPORTED_LOCATION`, `"User location is not supported for the API use"`, `HTTP 403`, `400 FAILED_PRECONDITION` и `Error 1008` без расшифровки остального HTTPS-трафика.
 
-> **Если AgyConnect помог вам обойти ошибку `UNSUPPORTED_LOCATION`, поддержите репозиторий [⭐ звездой (Star) на GitHub](https://github.com/javadSharifi/AgyConnect) — это бесплатно и помогает другим разработчикам найти решение!**
-
 ---
 
 <div align="center">
@@ -41,18 +39,18 @@
 
 | ОС и архитектура | Прямая ссылка на скачивание | Поддерживаемые устройства |
 | :--- | :--- | :--- |
-| 🪟 **Windows (64-bit)** | [⬇️ **Скачать `AgyConnect-Windows-PC.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | ПК и ноутбуки на Windows 10 / 11 (`amd64` — Intel / AMD) |
-| 🪟 **Windows (ARM64)** | [⬇️ **Скачать `AgyConnect-Windows-Snapdragon.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | Surface Pro X и ПК на Snapdragon Copilot+ (`arm64`) |
-| 🍎 **macOS (Apple Silicon)** | [⬇️ **Скачать `AgyConnect-macOS-M-Series.zip`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | Mac на базе Apple Silicon (`arm64` — M1, M2, M3, M4, M5+) |
-| 🍎 **macOS (Intel)** | [⬇️ **Скачать `AgyConnect-macOS-Intel.zip`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | Mac на процессорах Intel (`amd64`) |
-| 🐧 **Linux (64-bit)** | [⬇️ **Скачать `AgyConnect-Linux-PC.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | 64-битные десктопы и VPS-серверы (`amd64`) |
-| 🐧 **Linux (ARM64)** | [⬇️ **Скачать `AgyConnect-Linux-ARM.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | Raspberry Pi и серверы Linux `arm64` |
+| 🪟 **Windows (64-bit)** | [⬇️ **Скачать для Windows**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC-Setup.exe) | Windows 10 / 11 (`amd64` — Установщик; [Portable `.exe`](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC.exe)) |
+| 🪟 **Windows (ARM64)** | [⬇️ **Скачать для Windows ARM64**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-Snapdragon-Setup.exe) | Surface Pro X и Snapdragon (`arm64` — Установщик; [Portable `.exe`](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-Snapdragon.exe)) |
+| 🍎 **macOS (Apple Silicon)** | [⬇️ **Скачать для macOS**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-M-Series.dmg) | Mac на Apple Silicon (`arm64` — `.dmg`) |
+| 🍎 **macOS (Intel)** | [⬇️ **Скачать для macOS Intel**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-Intel.dmg) | Mac на процессорах Intel (`amd64` — `.dmg`) |
+| 🐧 **Linux (64-bit)** | [⬇️ **Скачать для Linux**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-PC.tar.gz) | Десктопы и VPS (`amd64`) |
+| 🐧 **Linux (ARM64)** | [⬇️ **Скачать для Linux ARM64**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-ARM.tar.gz) | Raspberry Pi и серверы `arm64` |
 
-> Все сборки доступны на странице [**GitHub Releases**](https://github.com/javadSharifi/AgyConnect/releases/latest).
+> Все сборки (включая `.zip`-архивы для macOS) доступны на странице [**GitHub Releases**](https://github.com/javadSharifi/AgyConnect/releases/latest).
 
 ### 🪟 Windows
-1. Скачайте [**`AgyConnect-Windows-PC.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest) (или [**`AgyConnect-Windows-Snapdragon.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest) для ARM64).
-2. **Дважды кликните** по `.exe` — терминал не требуется. Программа запустит фоновый прокси-демон и откроет **веб-панель управления** в браузере.
+1. **Установщик (Setup — рекомендуется):** Скачайте [**`AgyConnect-Windows-PC-Setup.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC-Setup.exe) (или [**`AgyConnect-Windows-Snapdragon-Setup.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-Snapdragon-Setup.exe) для ARM64) для установки с ярлыками на рабочем столе и в меню «Пуск».
+2. **Портативная версия (Portable):** Скачайте [**`AgyConnect-Windows-PC.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC.exe) (или [**`AgyConnect-Windows-Snapdragon.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-Snapdragon.exe)) и **дважды кликните** — программа запустит фоновый прокси-демон и откроет **веб-панель управления**.
 
 ### 🍎 macOS
 **Вариант A — Установка одной командой в терминале (рекомендуется — автоматически настраивает Gatekeeper):**
@@ -61,9 +59,9 @@ curl -fsSL https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/script
 agyconnect
 ```
 
-**Вариант B — Скачивание ZIP-архива:**
-1. Скачайте и распакуйте [**`AgyConnect-macOS-M-Series.zip`**](https://github.com/javadSharifi/AgyConnect/releases/latest) (или [**`AgyConnect-macOS-Intel.zip`**](https://github.com/javadSharifi/AgyConnect/releases/latest)).
-2. Дважды кликните **`Install-Mac.command`** *(при первом запуске при необходимости: правый клик → **Открыть**)*.
+**Вариант B — Образ DMG (`.zip` также доступен в Releases):**
+1. Скачайте [**`AgyConnect-macOS-M-Series.dmg`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-M-Series.dmg) (или [**`AgyConnect-macOS-Intel.dmg`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-Intel.dmg) для Intel).
+2. Откройте `.dmg` и перетащите **`AgyConnect.app`** в **`Applications`**, либо дважды кликните **`Install-Mac.command`** *(при первом запуске при необходимости: правый клик → **Открыть**)*.
 3. Установщик снимет атрибуты карантина, подпишет бинарный файл, установит `agyconnect`, создаст `~/Applications/AgyConnect.app` и откроет веб-панель.
 
 ### 🐧 Linux и VPS
@@ -74,8 +72,10 @@ agyconnect
 ```
 
 **Вариант B — Скачивание архива:**
-1. Скачайте и распакуйте [**`AgyConnect-Linux-PC.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest) (или [**`AgyConnect-Linux-ARM.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest)).
+1. Скачайте и распакуйте [**`AgyConnect-Linux-PC.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-PC.tar.gz) (или [**`AgyConnect-Linux-ARM.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-ARM.tar.gz)).
 2. Запустите **`Install-Linux.sh`** (или `Start-Linux.sh`) для установки бинарного файла и создания ярлыка приложения.
+
+> **Если AgyConnect помог вам обойти ошибку `UNSUPPORTED_LOCATION`, поддержите репозиторий [⭐ звездой (Star) на GitHub](https://github.com/javadSharifi/AgyConnect) — это бесплатно и помогает другим разработчикам найти решение!**
 
 ---
 
@@ -332,7 +332,7 @@ make build-all
 - **Участие в разработке:** Ознакомьтесь с [CONTRIBUTING.md](CONTRIBUTING.md) и [INVARIANTS.md](INVARIANTS.md) перед созданием Pull Request.
 - **Безопасность:** Прочитайте [SECURITY.md](SECURITY.md) для информации об архитектуре безопасности и сообщении об уязвимостях.
 - **Сообщество и поддержка:** Присоединяйтесь к [группе в Telegram](https://t.me/+oaiLS5lL1bk3OTk0).
-- **Лицензия и политика:** **Все права защищены** — см. [LICENSE](LICENSE). Форк и изменение кода разрешены **только** для внесения вклада в этот официальный репозиторий через Pull Request; независимые форки, распространение и переименование/ребрендинг **AgyConnect** запрещены.
+- **Лицензия:** Открытый исходный код под **MIT License** — см. [LICENSE](LICENSE).
 
 ---
 

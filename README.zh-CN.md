@@ -25,8 +25,6 @@
 > **什么是 AgyConnect v2？**  
 > **AgyConnect** 是一款基于 Go (`CGO_ENABLED=0`) 的单文件工具，支持 **macOS、Windows 与 Linux**，为 **Google Antigravity**（`agy` CLI 与桌面端）、**Gemini API** 及 **Google AI Studio** 提供选择性局部 MITM 代理、内置 **Xray/V2Ray Anti-DPI VPN** 与 **4 存储原子多账号切换器**，可解决 `UNSUPPORTED_LOCATION`、`"User location is not supported for the API use"`、`HTTP 403`、`400 FAILED_PRECONDITION` 与 `Error 1008` 等地区限制问题。
 
-> **如果 AgyConnect 帮您解决了 `UNSUPPORTED_LOCATION` 错误，欢迎在 GitHub 上点个 [⭐ Star](https://github.com/javadSharifi/AgyConnect) 支持我们 — 这完全免费，也能让更多开发者更快找到解决方法！**
-
 ---
 
 <div align="center">
@@ -41,18 +39,18 @@
 
 | 操作系统与架构 | 直接下载 | 适用设备 |
 | :--- | :--- | :--- |
-| 🪟 **Windows (64-bit)** | [⬇️ **下载 `AgyConnect-Windows-PC.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | Windows 10 / 11 台式机与笔记本 (`amd64` — Intel / AMD) |
-| 🪟 **Windows (ARM64)** | [⬇️ **下载 `AgyConnect-Windows-Snapdragon.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | Surface Pro X 与 Snapdragon Copilot+ 笔记本 (`arm64`) |
-| 🍎 **macOS (Apple Silicon)** | [⬇️ **下载 `AgyConnect-macOS-M-Series.zip`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | Apple Silicon Mac (`arm64` — M1, M2, M3, M4, M5+) |
-| 🍎 **macOS (Intel)** | [⬇️ **下载 `AgyConnect-macOS-Intel.zip`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | Intel 处理器 Mac (`amd64`) |
-| 🐧 **Linux (64-bit)** | [⬇️ **下载 `AgyConnect-Linux-PC.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | 标准 64 位 Linux 桌面与 VPS (`amd64`) |
-| 🐧 **Linux (ARM64)** | [⬇️ **下载 `AgyConnect-Linux-ARM.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | 树莓派与 ARM64 Linux 服务器 (`arm64`) |
+| 🪟 **Windows (64-bit)** | [⬇️ **下载 Windows 版**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC-Setup.exe) | Windows 10 / 11 (`amd64` — 安装包；[便携版 `.exe`](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC.exe)) |
+| 🪟 **Windows (ARM64)** | [⬇️ **下载 Windows ARM64 版**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-Snapdragon-Setup.exe) | Surface Pro X 与 Snapdragon (`arm64` — 安装包；[便携版 `.exe`](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-Snapdragon.exe)) |
+| 🍎 **macOS (Apple Silicon)** | [⬇️ **下载 macOS 版**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-M-Series.dmg) | Apple Silicon Mac (`arm64` — `.dmg`) |
+| 🍎 **macOS (Intel)** | [⬇️ **下载 macOS Intel 版**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-Intel.dmg) | Intel 处理器 Mac (`amd64` — `.dmg`) |
+| 🐧 **Linux (64-bit)** | [⬇️ **下载 Linux 版**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-PC.tar.gz) | 桌面端与 VPS (`amd64`) |
+| 🐧 **Linux (ARM64)** | [⬇️ **下载 Linux ARM64 版**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-ARM.tar.gz) | 树莓派与 ARM64 服务器 (`arm64`) |
 
-> 所有版本均可在 [**GitHub Releases**](https://github.com/javadSharifi/AgyConnect/releases/latest) 页面获取。
+> 所有版本（包括 macOS `.zip` 压缩包）均可在 [**GitHub Releases**](https://github.com/javadSharifi/AgyConnect/releases/latest) 页面获取。
 
 ### 🪟 Windows
-1. 下载 [**`AgyConnect-Windows-PC.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest)（ARM64 设备请下载 [**`AgyConnect-Windows-Snapdragon.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest)）。
-2. **双击运行** `.exe` — 无需打开终端。程序将启动后台代理服务并在浏览器中自动打开 **Web 控制中心**。
+1. **安装版（Setup — 推荐）：** 下载 [**`AgyConnect-Windows-PC-Setup.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC-Setup.exe)（ARM64 请下载 [**`AgyConnect-Windows-Snapdragon-Setup.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-Snapdragon-Setup.exe)）安装并创建桌面与开始菜单快捷方式。
+2. **便携版（Portable）：** 下载 [**`AgyConnect-Windows-PC.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC.exe)（或 [**`AgyConnect-Windows-Snapdragon.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-Snapdragon.exe)）并**双击运行**，程序将启动后台代理并自动打开 **Web 控制中心**。
 
 ### 🍎 macOS
 **方式 A — 一键终端安装（推荐 — 自动处理 Gatekeeper 签名）：**
@@ -61,9 +59,9 @@ curl -fsSL https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/script
 agyconnect
 ```
 
-**方式 B — 下载 ZIP 压缩包：**
-1. 下载并解压 [**`AgyConnect-macOS-M-Series.zip`**](https://github.com/javadSharifi/AgyConnect/releases/latest)（Intel Mac 请下载 [**`AgyConnect-macOS-Intel.zip`**](https://github.com/javadSharifi/AgyConnect/releases/latest)）。
-2. 双击 **`Install-Mac.command`** *（首次运行如遇系统提示：右键点击 → **打开**）*。
+**方式 B — DMG 安装包（Releases 中也提供 `.zip`）：**
+1. 下载 [**`AgyConnect-macOS-M-Series.dmg`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-M-Series.dmg)（Intel Mac 请下载 [**`AgyConnect-macOS-Intel.dmg`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-Intel.dmg)）。
+2. 打开 `.dmg` 并将 **`AgyConnect.app`** 拖入 **`Applications`**，或双击 **`Install-Mac.command`** *（首次运行如遇系统提示：右键点击 → **打开**）*。
 3. 安装脚本会自动清除隔离属性、签名并安装 `agyconnect`，创建 `~/Applications/AgyConnect.app` 快捷方式并打开 Web 控制中心。
 
 ### 🐧 Linux & VPS
@@ -74,8 +72,10 @@ agyconnect
 ```
 
 **方式 B — 下载压缩包：**
-1. 下载并解压 [**`AgyConnect-Linux-PC.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest)（ARM64 请下载 [**`AgyConnect-Linux-ARM.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest)）。
+1. 下载并解压 [**`AgyConnect-Linux-PC.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-PC.tar.gz)（ARM64 请下载 [**`AgyConnect-Linux-ARM.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-ARM.tar.gz)）。
 2. 运行 **`Install-Linux.sh`**（或 `Start-Linux.sh`）安装程序并创建桌面快捷方式。
+
+> **如果 AgyConnect 帮您解决了 `UNSUPPORTED_LOCATION` 错误，欢迎在 GitHub 上点个 [⭐ Star](https://github.com/javadSharifi/AgyConnect) 支持我们 — 这完全免费，也能让更多开发者更快找到解决方法！**
 
 ---
 
@@ -332,7 +332,7 @@ make build-all
 - **参与贡献：** 提交 Pull Request 前请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 和 [INVARIANTS.md](INVARIANTS.md)。
 - **安全说明：** 有关安全架构和漏洞私密披露流程，请阅读 [SECURITY.md](SECURITY.md)。
 - **社区与支持：** 加入我们的 [Telegram 交流群](https://t.me/+oaiLS5lL1bk3OTk0)。
-- **许可协议与政策：** **保留所有权利 (All Rights Reserved)** — 详见 [LICENSE](LICENSE)。**仅允许**以向本官方仓库提交 Pull Request 贡献代码为目的进行 Fork 和修改；禁止独立分支分发或更改 **AgyConnect** 的名称与品牌。
+- **开源协议：** 基于 **MIT License** 开源 — 详见 [LICENSE](LICENSE)。
 
 ---
 

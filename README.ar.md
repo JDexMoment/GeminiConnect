@@ -25,8 +25,6 @@
 > **ما هو AgyConnect v2؟**  
 > **AgyConnect** هو أداة Go أحادية الملف (`CGO_ENABLED=0`) تجمع بين مشغّل ووكيل محلي انتقائي و**VPN مدمج Xray/V2Ray مع Anti-DPI** و**مبدّل حسابات ذري** لـ **Google Antigravity** (`agy` CLI وسطح المكتب) و**Gemini API** و**Google AI Studio** على **macOS وWindows وLinux**. يعالج أخطاء الحظر الجغرافي مثل `UNSUPPORTED_LOCATION` و`"User location is not supported for the API use"` و`HTTP 403` و`400 FAILED_PRECONDITION` و`Error 1008` دون فك تشفير حركة HTTPS الأخرى.
 
-> **إذا ساعدك AgyConnect في حل خطأ `UNSUPPORTED_LOCATION`، فادعمنا بوضع [⭐ نجمة (Star) على GitHub](https://github.com/javadSharifi/AgyConnect) — مجاناً تماماً ويساعد المطورين الآخرين في العثور على الحل!**
-
 ---
 
 <div align="center">
@@ -41,18 +39,18 @@
 
 | نظام التشغيل والمعمارية | رابط التنزيل المباشر | الأجهزة المدعومة |
 | :--- | :--- | :--- |
-| 🪟 **Windows (64-bit)** | [⬇️ **تنزيل `AgyConnect-Windows-PC.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | أجهزة الكمبيوتر واللابتوب بنظام Windows 10 / 11 (`amd64` — Intel / AMD) |
-| 🪟 **Windows (ARM64)** | [⬇️ **تنزيل `AgyConnect-Windows-Snapdragon.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | أجهزة Surface Pro X وحواسيب Snapdragon Copilot+ (`arm64`) |
-| 🍎 **macOS (Apple Silicon)** | [⬇️ **تنزيل `AgyConnect-macOS-M-Series.zip`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | أجهزة Mac بمعالجات Apple Silicon (`arm64` — M1 إلى M5+) |
-| 🍎 **macOS (Intel)** | [⬇️ **تنزيل `AgyConnect-macOS-Intel.zip`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | أجهزة Mac بمعالجات Intel (`amd64`) |
-| 🐧 **Linux (64-bit)** | [⬇️ **تنزيل `AgyConnect-Linux-PC.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | أجهزة سطح المكتب والخوادم السحابية VPS بنظام 64-bit (`amd64`) |
-| 🐧 **Linux (ARM64)** | [⬇️ **تنزيل `AgyConnect-Linux-ARM.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest) | أجهزة Raspberry Pi وخوادم Linux `arm64` |
+| 🪟 **Windows (64-bit)** | [⬇️ **تنزيل لنظام Windows**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC-Setup.exe) | Windows 10 / 11 (`amd64` — مثبّت Setup؛ [نسخة Portable](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC.exe)) |
+| 🪟 **Windows (ARM64)** | [⬇️ **تنزيل لنظام Windows ARM64**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-Snapdragon-Setup.exe) | أجهزة Surface Pro X وSnapdragon (`arm64` — مثبّت Setup؛ [نسخة Portable](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-Snapdragon.exe)) |
+| 🍎 **macOS (Apple Silicon)** | [⬇️ **تنزيل لنظام macOS**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-M-Series.dmg) | أجهزة Mac بمعالجات Apple Silicon (`arm64` — `.dmg`) |
+| 🍎 **macOS (Intel)** | [⬇️ **تنزيل لنظام macOS Intel**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-Intel.dmg) | أجهزة Mac بمعالجات Intel (`amd64` — `.dmg`) |
+| 🐧 **Linux (64-bit)** | [⬇️ **تنزيل لنظام Linux**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-PC.tar.gz) | أجهزة سطح المكتب والخوادم VPS (`amd64`) |
+| 🐧 **Linux (ARM64)** | [⬇️ **تنزيل لنظام Linux ARM64**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-ARM.tar.gz) | أجهزة Raspberry Pi وخوادم Linux `arm64` |
 
-> جميع الإصدارات متوفرة أيضًا في صفحة [**GitHub Releases**](https://github.com/javadSharifi/AgyConnect/releases/latest).
+> جميع الإصدارات (بما في ذلك أرشيفات `.zip` لنظام macOS) متوفرة في صفحة [**GitHub Releases**](https://github.com/javadSharifi/AgyConnect/releases/latest).
 
 ### 🪟 Windows
-1. نزّل الملف [**`AgyConnect-Windows-PC.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest) (أو [**`AgyConnect-Windows-Snapdragon.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest) لأجهزة ARM64).
-2. **انقر نقرًا مزدوجًا** على ملف `.exe` — لا حاجة للطرفية. سيعمل الوكيل في الخلفية ويفتح **مركز التحكم الويب** في متصفحك.
+1. **المثبّت (Setup — موصى به):** نزّل [**`AgyConnect-Windows-PC-Setup.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC-Setup.exe) (أو [**`AgyConnect-Windows-Snapdragon-Setup.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-Snapdragon-Setup.exe) لأجهزة ARM64) للتثبيت مع اختصارات سطح المكتب وقائمة ابدأ.
+2. **النسخة المحمولة (Portable):** نزّل [**`AgyConnect-Windows-PC.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC.exe) (أو [**`AgyConnect-Windows-Snapdragon.exe`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-Snapdragon.exe)) و**انقر نقرًا مزدوجًا** ليعمل الوكيل في الخلفية ويفتح **مركز التحكم الويب**.
 
 ### 🍎 macOS
 **الخيار أ — التثبيت بسطر واحد في الطرفية (موصى به — يعالج Gatekeeper تلقائيًا):**
@@ -61,9 +59,9 @@ curl -fsSL https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/script
 agyconnect
 ```
 
-**الخيار ب — تنزيل ملف ZIP:**
-1. نزّل وفك ضغط [**`AgyConnect-macOS-M-Series.zip`**](https://github.com/javadSharifi/AgyConnect/releases/latest) (أو [**`AgyConnect-macOS-Intel.zip`**](https://github.com/javadSharifi/AgyConnect/releases/latest)).
-2. انقر نقرًا مزدوجًا على **`Install-Mac.command`** *(في المرة الأولى إذا طلب النظام: انقر بزر الفأرة الأيمن ← **فتح / Open**)*.
+**الخيار ب — مثبّت DMG (يتوفر `.zip` أيضًا في Releases):**
+1. نزّل [**`AgyConnect-macOS-M-Series.dmg`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-M-Series.dmg) (أو [**`AgyConnect-macOS-Intel.dmg`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-Intel.dmg) لأجهزة Intel).
+2. افتح ملف `.dmg` واسحب **`AgyConnect.app`** إلى **`Applications`**، أو انقر نقرًا مزدوجًا على **`Install-Mac.command`** *(في المرة الأولى إذا طلب النظام: انقر بزر الفأرة الأيمن ← **فتح / Open**)*.
 3. يزيل المثبّت قيود الحجر الصحي تلقائيًا، ويوقّع الملف، ويثبّت `agyconnect`، وينشئ اختصار `~/Applications/AgyConnect.app` ويفتح مركز التحكم الويب.
 
 ### 🐧 Linux و VPS
@@ -74,8 +72,10 @@ agyconnect
 ```
 
 **الخيار ب — تنزيل الأرشيف:**
-1. نزّل وفك ضغط [**`AgyConnect-Linux-PC.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest) (أو [**`AgyConnect-Linux-ARM.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest)).
+1. نزّل وفك ضغط [**`AgyConnect-Linux-PC.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-PC.tar.gz) (أو [**`AgyConnect-Linux-ARM.tar.gz`**](https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-ARM.tar.gz)).
 2. شغّل **`Install-Linux.sh`** (أو `Start-Linux.sh`) لتثبيت البرنامج وإنشاء اختصار سطح المكتب.
+
+> **إذا ساعدك AgyConnect في حل خطأ `UNSUPPORTED_LOCATION`، فادعمنا بوضع [⭐ نجمة (Star) على GitHub](https://github.com/javadSharifi/AgyConnect) — مجاناً تماماً ويساعد المطورين الآخرين في العثور على الحل!**
 
 ---
 
@@ -332,7 +332,7 @@ make build-all
 - **المساهمة:** اقرأ [CONTRIBUTING.md](CONTRIBUTING.md) و [INVARIANTS.md](INVARIANTS.md) قبل فتح طلب سحب (Pull Request).
 - **الأمان:** اقرأ [SECURITY.md](SECURITY.md) للاطلاع على البنية الأمنية وإجراءات الإبلاغ الخاص عن الثغرات.
 - **المجتمع والدعم:** انضم إلى [مجموعة Telegram](https://t.me/+oaiLS5lL1bk3OTk0).
-- **الترخيص والسياسة:** **جميع الحقوق محفوظة** — راجع [LICENSE](LICENSE). يُسمح بالتفرع والتعديل **فقط** بغرض المساهمة في هذا المستودع الرسمي عبر Pull Request؛ ويُحظر نشر نسخ مستقلة أو إعادة التوزيع أو تغيير اسم/علامة **AgyConnect**.
+- **الترخيص:** مفتوح المصدر بموجب **رخصة MIT** — راجع [LICENSE](LICENSE).
 
 ---
 

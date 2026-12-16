@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgyConnect vs Manual VPN, agy-unlock and API Proxies</title>
+  <meta name="description" content="Honest comparison of AgyConnect vs a manual VPN, agy-unlock, and Gemini API proxies — setup, privacy scope, multi-account switching, license, and when not to use AgyConnect." />
+  <link rel="canonical" href="https://javadsharifi.github.io/AgyConnect/compare.html" />
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://javadsharifi.github.io/AgyConnect/llms.txt" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://javadsharifi.github.io/AgyConnect/compare.html" />
+  <meta property="og:title" content="AgyConnect vs Manual VPN, agy-unlock and API Proxies" />
+  <meta property="og:description" content="An objective look at AgyConnect vs manual VPNs, agy-unlock, and API proxies, including when an alternative is a better fit." />
+  <meta property="og:image" content="https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/assets/social-preview.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }, colors: { abyss: '#040814', surface: '#0a1122' } } } };
+  </script>
+</head>
+<body class="bg-abyss text-slate-200 font-sans antialiased selection:bg-cyan-500/30 selection:text-white">
+  <header class="sticky top-0 z-40 border-b border-slate-800/70 bg-abyss/85 backdrop-blur-xl">
+    <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
+      <a href="https://javadsharifi.github.io/AgyConnect/" class="flex items-center gap-2.5">
+        <span class="text-white font-bold text-lg tracking-tight">AgyConnect</span>
+        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-blue-500/15 text-blue-400 border border-blue-400/30 leading-none">Compare</span>
+      </a>
+      <nav class="flex items-center gap-5 text-sm font-medium text-slate-300">
+        <a href="https://javadsharifi.github.io/AgyConnect/" class="hover:text-white transition-colors">Home</a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html" class="hover:text-white transition-colors">Fix UNSUPPORTED_LOCATION</a>
+        <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-slate-700/80 text-white transition-all">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-5 py-12 sm:py-16 space-y-12">
+    <section class="space-y-5">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-semibold">
+        Objective Comparison · Last updated: December 16, 2026
+      </div>
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
+        AgyConnect vs Manual VPN, agy-unlock and API Proxies
+      </h1>
+
+      <!-- Short Verdict First -->
+      <div class="p-5 rounded-2xl bg-[#0a1224] border border-cyan-500/30 space-y-3 text-slate-200 leading-relaxed">
+        <p class="font-semibold text-white">Short verdict (including when NOT to choose AgyConnect):</p>
+        <ul class="space-y-2 text-sm text-slate-300 list-disc list-inside">
+          <li><strong>Choose a Manual VPN</strong> if you already pay for a residential/clean VPN that works with Antigravity without <code>UNSUPPORTED_LOCATION</code> and you don't need multi-account switching.</li>
+          <li><strong>Choose <code>agy-unlock</code></strong> if you prefer a minimal unlocker without a bundled Xray/V2Ray scanner or multi-account switcher.</li>
+          <li><strong>Choose an API Proxy</strong> (e.g. a reverse proxy for <code>generativelanguage.googleapis.com</code>) if you only call the Gemini REST API from backend scripts and do not use Google Antigravity IDE.</li>
+          <li><strong>Choose AgyConnect</strong> if you want an all-in-one single Go binary (Windows/macOS/Linux/VPS) that combines Clean-IP / Anti-DPI Xray scanning, a strict 3-host selective proxy for Antigravity, and a 4-store atomic account switcher.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Comparison Table -->
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">Side-by-side comparison</h2>
+      <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-[#0a1224]">
+        <table class="w-full text-left text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-300 bg-white/[0.02]">
+              <th class="p-4 font-semibold">Criteria</th>
+              <th class="p-4 font-semibold text-cyan-300">AgyConnect</th>
+              <th class="p-4 font-semibold">Manual VPN</th>
+              <th class="p-4 font-semibold">agy-unlock</th>
+              <th class="p-4 font-semibold">API Proxies</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/80 text-slate-300">
+            <tr>
+              <td class="p-4 font-medium text-white">Setup &amp; dependencies</td>
+              <td class="p-4">Single static Go binary; 1-line install or GUI setup</td>
+              <td class="p-4">Depends on VPN client; often requires TUN/system routing</td>
+              <td class="p-4">Lightweight unlocker; requires compatible runtime/setup</td>
+              <td class="p-4">Requires deploying or trusting a remote server / Worker</td>
+            </tr>
+            <tr>
+              <td class="p-4 font-medium text-white">Separate VPN required?</td>
+              <td class="p-4">No — built-in Xray/V2Ray &amp; Clean-IP/Anti-DPI scanner</td>
+              <td class="p-4">Yes — you supply &amp; test clean nodes manually</td>
+              <td class="p-4">Yes, if your local IP is geo-blocked</td>
+              <td class="p-4">No for API calls; does not unblock Antigravity IDE</td>
+            </tr>
+            <tr>
+              <td class="p-4 font-medium text-white">Privacy / traffic scope</td>
+              <td class="p-4">Local MITM on 3 CloudCode hosts only; rest is raw TCP passthrough</td>
+              <td class="p-4">All device traffic routes through VPN provider</td>
+              <td class="p-4">Targeted to Antigravity endpoints</td>
+              <td class="p-4">Proxy host sees all API prompts &amp; keys sent through it</td>
+            </tr>
+            <tr>
+              <td class="p-4 font-medium text-white">Multi-account switcher</td>
+              <td class="p-4">Yes — 4-store atomic sync with DPAPI/0600 &amp; rollback</td>
+              <td class="p-4">No</td>
+              <td class="p-4">No</td>
+              <td class="p-4">No (API keys only)</td>
+            </tr>
+            <tr>
+              <td class="p-4 font-medium text-white">Platforms</td>
+              <td class="p-4">Windows, macOS, Linux, Headless VPS</td>
+              <td class="p-4">Windows, macOS, Linux, Mobile</td>
+              <td class="p-4">Desktop OSes</td>
+              <td class="p-4">Any HTTP client (REST API only)</td>
+            </tr>
+            <tr>
+              <td class="p-4 font-medium text-white">Price &amp; License</td>
+              <td class="p-4">Free; Open Source (MIT License)</td>
+              <td class="p-4">Usually paid monthly</td>
+              <td class="p-4">Free; Open Source</td>
+              <td class="p-4">Free self-hosted or paid SaaS</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Dedicated Sections -->
+    <section class="grid md:grid-cols-3 gap-5">
+      <div class="p-5 rounded-2xl bg-[#0a1224] border border-slate-800 space-y-2">
+        <h2 class="text-lg font-bold text-white">Manual VPN</h2>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          A system-wide VPN is the simplest option if your provider gives you a clean residential IP and Antigravity respects your system tunnel. However, many datacenter VPN IPs still trigger <code>UNSUPPORTED_LOCATION</code> or <code>400 FAILED_PRECONDITION</code>, and routing all your daily traffic through a VPN slows down unrelated apps.
+        </p>
+      </div>
+      <div class="p-5 rounded-2xl bg-[#0a1224] border border-slate-800 space-y-2">
+        <h2 class="text-lg font-bold text-white">trustybird/agy-unlock</h2>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          <code>agy-unlock</code> focuses purely on unlocking Antigravity without bundling a full Xray/V2Ray Anti-DPI scanner or a 4-store account switcher. If you prefer a minimal, open-source unlocker and already have a working clean tunnel, it is a solid alternative.
+        </p>
+      </div>
+      <div class="p-5 rounded-2xl bg-[#0a1224] border border-slate-800 space-y-2">
+        <h2 class="text-lg font-bold text-white">API Proxies</h2>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Reverse proxies for <code>generativelanguage.googleapis.com</code> work great for server-side SDKs and scripts. They do not fix Antigravity Desktop IDE, <code>agy</code> CLI CloudCode checks, or local multi-account state, and third-party hosted proxies can inspect your API keys and prompts.
+        </p>
+      </div>
+    </section>
+
+    <!-- Sources & Review Cadence -->
+    <section class="p-5 rounded-2xl bg-[#0a1224] border border-slate-800 space-y-2 text-xs text-slate-400">
+      <div class="font-semibold text-slate-200">Sources &amp; verification</div>
+      <p>
+        AgyConnect claims are verified against the repository's <a href="https://github.com/javadSharifi/AgyConnect/blob/main/README.md" class="text-cyan-400 hover:underline">README.md</a>, <a href="https://github.com/javadSharifi/AgyConnect/blob/main/SECURITY.md" class="text-cyan-400 hover:underline">SECURITY.md</a>, <a href="https://github.com/javadSharifi/AgyConnect/blob/main/INVARIANTS.md" class="text-cyan-400 hover:underline">INVARIANTS.md</a>, and <a href="https://github.com/javadSharifi/AgyConnect/blob/main/LICENSE" class="text-cyan-400 hover:underline">LICENSE</a>. Reviewed quarterly (last reviewed: <strong>2026-12-16</strong>).
+      </p>
+    </section>
+  </main>
+</body>
+</html>

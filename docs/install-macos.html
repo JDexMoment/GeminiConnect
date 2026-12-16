@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Install AgyConnect on macOS — Fix Antigravity Region Blocks</title>
+  <meta name="description" content="How to install AgyConnect on macOS (Apple Silicon M1–M5 &amp; Intel) to fix UNSUPPORTED_LOCATION in Google Antigravity. Includes .dmg, 1-line install, and Gatekeeper fix." />
+  <link rel="canonical" href="https://javadsharifi.github.io/AgyConnect/install-macos.html" />
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://javadsharifi.github.io/AgyConnect/llms.txt" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://javadsharifi.github.io/AgyConnect/install-macos.html" />
+  <meta property="og:title" content="Install AgyConnect on macOS — Fix Antigravity Region Blocks" />
+  <meta property="og:description" content="Install AgyConnect on Apple Silicon or Intel Mac using .dmg or 1-line terminal install. Includes Gatekeeper troubleshooting." />
+  <meta property="og:image" content="https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/assets/social-preview.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }, colors: { abyss: '#040814', surface: '#0a1122' } } } };
+  </script>
+</head>
+<body class="bg-abyss text-slate-200 font-sans antialiased selection:bg-cyan-500/30 selection:text-white">
+  <header class="sticky top-0 z-40 border-b border-slate-800/70 bg-abyss/85 backdrop-blur-xl">
+    <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
+      <a href="https://javadsharifi.github.io/AgyConnect/" class="flex items-center gap-2.5">
+        <span class="text-white font-bold text-lg tracking-tight">AgyConnect</span>
+        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-blue-500/15 text-blue-400 border border-blue-400/30 leading-none">macOS</span>
+      </a>
+      <nav class="flex items-center gap-5 text-sm font-medium text-slate-300">
+        <a href="https://javadsharifi.github.io/AgyConnect/" class="hover:text-white transition-colors">Home</a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html" class="hover:text-white transition-colors">Fix UNSUPPORTED_LOCATION</a>
+        <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-slate-700/80 text-white transition-all">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-5 py-12 sm:py-16 space-y-12">
+    <section class="space-y-5">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-semibold">
+        Install Guide · macOS (Apple Silicon &amp; Intel)
+      </div>
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
+        Install AgyConnect on <span class="bg-gradient-to-r from-[#22d3ee] via-[#3b82f6] to-[#8b5cf6] bg-clip-text text-transparent">macOS</span> — Fix Antigravity Region Blocks
+      </h1>
+      <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+        Install <strong>AgyConnect</strong> on Apple Silicon (M1–M5+) or Intel Macs via the 1-line terminal script (recommended, handles Gatekeeper automatically) or the <code>.dmg</code> installer.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-M-Series.dmg" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition-colors">Download .dmg (Apple Silicon)</a>
+        <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-Intel.dmg" class="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-slate-700 text-white font-semibold text-sm transition-colors">Download .dmg (Intel)</a>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">Option A — 1-line terminal install (Recommended)</h2>
+      <pre class="p-4 rounded-xl bg-[#0a1224] border border-slate-800 text-sm text-cyan-300 overflow-x-auto"><code>curl -fsSL https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/scripts/install.sh | bash
+agyconnect</code></pre>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">Option B — DMG installer</h2>
+      <ol class="space-y-4 list-decimal list-inside text-slate-300 leading-relaxed">
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">Download <code>AgyConnect-macOS-M-Series.dmg</code> (or <code>AgyConnect-macOS-Intel.dmg</code> for Intel Macs).</li>
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">Open the DMG and drag <code>AgyConnect.app</code> into <code>Applications</code>, or double-click <code>Install-Mac.command</code> to clear quarantine, ad-hoc sign, and install the CLI.</li>
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800"><strong class="text-white">First successful connection:</strong> AgyConnect opens the Web Control Center in your browser. Add your proxy/subscription, connect to a passing node, and click <strong>Launch Antigravity</strong>.</li>
+      </ol>
+      <figure class="rounded-2xl overflow-hidden border border-slate-800 bg-[#0a1224]">
+        <img src="https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/assets/dashboard.jpg" alt="AgyConnect Web Control Center on macOS" class="w-full h-auto" loading="lazy" />
+        <figcaption class="px-4 py-2.5 text-xs text-slate-400 border-t border-slate-800">
+          Connected state in the AgyConnect Web Control Center.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">macOS troubleshooting (Gatekeeper)</h2>
+      <ul class="space-y-3 text-slate-300">
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <strong class="text-white">"AgyConnect cannot be opened because the developer cannot be verified":</strong> Right-click <code>AgyConnect.app</code> (or <code>Install-Mac.command</code>) → click <strong>Open</strong>, or run:
+          <pre class="mt-2 p-3 rounded-lg bg-abyss border border-slate-800 text-xs text-cyan-300 overflow-x-auto"><code>xattr -dr com.apple.quarantine /Applications/AgyConnect.app</code></pre>
+        </li>
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <strong class="text-white">Local Root CA prompt:</strong> On first launch, approve the Keychain prompt if asked so Antigravity trusts the local 3-host selective proxy.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-xl font-bold text-white">Other platforms &amp; error guides</h2>
+      <div class="flex flex-wrap gap-3 text-sm">
+        <a href="https://javadsharifi.github.io/AgyConnect/install-windows.html" class="px-3.5 py-2 rounded-lg bg-[#0a1224] border border-slate-800 hover:border-cyan-500/40">Install on Windows</a>
+        <a href="https://javadsharifi.github.io/AgyConnect/install-linux.html" class="px-3.5 py-2 rounded-lg bg-[#0a1224] border border-slate-800 hover:border-cyan-500/40">Install on Linux</a>
+        <a href="https://javadsharifi.github.io/AgyConnect/install-vps.html" class="px-3.5 py-2 rounded-lg bg-[#0a1224] border border-slate-800 hover:border-cyan-500/40">Install on VPS</a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html" class="px-3.5 py-2 rounded-lg bg-[#0a1224] border border-slate-800 hover:border-cyan-500/40">Fix UNSUPPORTED_LOCATION</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

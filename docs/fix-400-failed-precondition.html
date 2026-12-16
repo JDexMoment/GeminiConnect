@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Fix 400 FAILED_PRECONDITION in Google Antigravity &amp; Gemini API</title>
+  <meta name="description" content="Getting 400 FAILED_PRECONDITION in Google Antigravity or Gemini API? Learn why Google rejects your request and fix it in one click with AgyConnect." />
+  <link rel="canonical" href="https://javadsharifi.github.io/AgyConnect/fix-400-failed-precondition.html" />
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://javadsharifi.github.io/AgyConnect/llms.txt" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://javadsharifi.github.io/AgyConnect/fix-400-failed-precondition.html" />
+  <meta property="og:title" content="How to Fix 400 FAILED_PRECONDITION in Google Antigravity &amp; Gemini API" />
+  <meta property="og:description" content="Fix 400 FAILED_PRECONDITION in Google Antigravity and Gemini API with AgyConnect's Clean-IP scanner and selective local proxy." />
+  <meta property="og:image" content="https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/assets/social-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How to Fix 400 FAILED_PRECONDITION in Google Antigravity &amp; Gemini API" />
+  <meta name="twitter:description" content="Fix 400 FAILED_PRECONDITION in Google Antigravity and Gemini API in one click." />
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/javadSharifi/AgyConnect/main/assets/social-preview.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "How to Fix 400 FAILED_PRECONDITION in Google Antigravity & Gemini API",
+        "description": "Why 400 FAILED_PRECONDITION occurs in Google Antigravity and Gemini API and how to fix it with AgyConnect.",
+        "url": "https://javadsharifi.github.io/AgyConnect/fix-400-failed-precondition.html",
+        "dateModified": "2026-12-16",
+        "author": { "@type": "Person", "name": "Javad Sharifi", "url": "https://github.com/javadSharifi" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What does 400 FAILED_PRECONDITION mean in Gemini API?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In Gemini API and Google Antigravity, 400 FAILED_PRECONDITION almost always means the free tier or API endpoint is not available in your current IP's country or flagged datacenter network."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does a normal VPN still get 400 FAILED_PRECONDITION?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Google flags many commercial VPN and VPS IP ranges. AgyConnect's batch scanner tests nodes directly against Gemini API and supports Clean-IP chaining to find an IP Google accepts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I run AgyConnect on a headless Linux VPS?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. AgyConnect includes a full CLI and interactive terminal menu (agyconnect menu) designed for headless Linux and SSH servers."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }, colors: { abyss: '#040814', surface: '#0a1122' } } } };
+  </script>
+</head>
+<body class="bg-abyss text-slate-200 font-sans antialiased selection:bg-cyan-500/30 selection:text-white">
+  <header class="sticky top-0 z-40 border-b border-slate-800/70 bg-abyss/85 backdrop-blur-xl">
+    <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
+      <a href="https://javadsharifi.github.io/AgyConnect/" class="flex items-center gap-2.5">
+        <span class="text-white font-bold text-lg tracking-tight">AgyConnect</span>
+        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-blue-500/15 text-blue-400 border border-blue-400/30 leading-none">Docs</span>
+      </a>
+      <nav class="flex items-center gap-5 text-sm font-medium text-slate-300">
+        <a href="https://javadsharifi.github.io/AgyConnect/" class="hover:text-white transition-colors">Home</a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html" class="hover:text-white transition-colors">UNSUPPORTED_LOCATION</a>
+        <a href="#faq" class="hover:text-white transition-colors">FAQ</a>
+        <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-slate-700/80 text-white transition-all">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-5 py-12 sm:py-16 space-y-12">
+    <section class="space-y-5">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-semibold">
+        Error Guide · Gemini API &amp; Google Antigravity
+      </div>
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
+        How to Fix <span class="bg-gradient-to-r from-[#22d3ee] via-[#3b82f6] to-[#8b5cf6] bg-clip-text text-transparent">400 FAILED_PRECONDITION</span> in Google Antigravity &amp; Gemini API
+      </h1>
+      <div class="p-5 rounded-2xl bg-[#0a1224] border border-cyan-500/30 text-slate-200 text-base sm:text-lg leading-relaxed">
+        <strong>Direct answer:</strong> The <code>400 FAILED_PRECONDITION</code> error in Google Antigravity and Gemini API indicates that Google rejected your request because your exit IP is in an unsupported region or flagged as a datacenter proxy. <strong>AgyConnect</strong> fixes it by batch-scanning your Xray/V2Ray and Clean-IP nodes directly against Gemini API and routing requests through a verified clean IP.
+      </div>
+      <div class="flex flex-wrap gap-3 pt-1">
+        <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Windows-PC-Setup.exe" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition-colors">Download for Windows</a>
+        <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-macOS-M-Series.dmg" class="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-slate-700 text-white font-semibold text-sm transition-colors">Download for macOS</a>
+        <a href="https://github.com/javadSharifi/AgyConnect/releases/latest/download/AgyConnect-Linux-PC.tar.gz" class="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-slate-700 text-white font-semibold text-sm transition-colors">Download for Linux</a>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">Why 400 FAILED_PRECONDITION happens</h2>
+      <p class="text-slate-300 leading-relaxed">
+        Unlike authentication errors (401/403), <code>400 FAILED_PRECONDITION</code> means the API request was syntactically valid, but Google's regional policy blocked execution for your IP's country or ASN. This commonly affects developers in restricted regions and users running workloads from cloud servers or commercial VPNs.
+      </p>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">Fix it step by step</h2>
+      <ol class="space-y-3 list-decimal list-inside text-slate-300 leading-relaxed">
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">Install AgyConnect: <a href="https://javadsharifi.github.io/AgyConnect/install-windows.html" class="text-cyan-400 hover:underline">Windows</a>, <a href="https://javadsharifi.github.io/AgyConnect/install-macos.html" class="text-cyan-400 hover:underline">macOS</a>, <a href="https://javadsharifi.github.io/AgyConnect/install-linux.html" class="text-cyan-400 hover:underline">Linux</a>, or <a href="https://javadsharifi.github.io/AgyConnect/install-vps.html" class="text-cyan-400 hover:underline">Headless VPS</a>.</li>
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">Add your V2Ray/Xray subscription or nodes and run the scanner to filter out IPs that return <code>400 FAILED_PRECONDITION</code>.</li>
+        <li class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">Connect to a verified passing node (or Clean-IP chain) and retry your Gemini API / Antigravity request.</li>
+      </ol>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">Related errors</h2>
+      <div class="grid sm:grid-cols-2 gap-3 text-sm">
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-unsupported-location.html" class="p-4 rounded-xl bg-[#0a1224] hover:bg-[#0f1a33] border border-slate-800 hover:border-cyan-500/40 transition-all">
+          <div class="font-semibold text-white">UNSUPPORTED_LOCATION</div>
+          <div class="text-xs text-slate-400 mt-1">Fix Google Antigravity IDE &amp; agy CLI region blocks</div>
+        </a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-user-location-not-supported.html" class="p-4 rounded-xl bg-[#0a1224] hover:bg-[#0f1a33] border border-slate-800 hover:border-cyan-500/40 transition-all">
+          <div class="font-semibold text-white">User location is not supported for the API use</div>
+          <div class="text-xs text-slate-400 mt-1">Fix Gemini API &amp; Antigravity location blocks</div>
+        </a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-error-1008.html" class="p-4 rounded-xl bg-[#0a1224] hover:bg-[#0f1a33] border border-slate-800 hover:border-cyan-500/40 transition-all">
+          <div class="font-semibold text-white">Error 1008 / HTTP 403</div>
+          <div class="text-xs text-slate-400 mt-1">Resolve 403 Forbidden and Error 1008 responses</div>
+        </a>
+        <a href="https://javadsharifi.github.io/AgyConnect/fix-account-not-eligible.html" class="p-4 rounded-xl bg-[#0a1224] hover:bg-[#0f1a33] border border-slate-800 hover:border-cyan-500/40 transition-all">
+          <div class="font-semibold text-white">Your current account is not eligible</div>
+          <div class="text-xs text-slate-400 mt-1">Switch or recover blocked Antigravity accounts</div>
+        </a>
+      </div>
+    </section>
+
+    <section id="faq" class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">Frequently Asked Questions</h2>
+      <div class="space-y-3">
+        <div class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <h3 class="font-semibold text-white mb-1">What does 400 FAILED_PRECONDITION mean in Gemini API?</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">In Gemini API and Google Antigravity, 400 FAILED_PRECONDITION almost always means the free tier or API endpoint is not available in your current IP's country or flagged datacenter network.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <h3 class="font-semibold text-white mb-1">Why does a normal VPN still get 400 FAILED_PRECONDITION?</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Google flags many commercial VPN and VPS IP ranges. AgyConnect's batch scanner tests nodes directly against Gemini API and supports Clean-IP chaining to find an IP Google accepts.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-[#0a1224] border border-slate-800">
+          <h3 class="font-semibold text-white mb-1">Can I run AgyConnect on a headless Linux VPS?</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Yes. AgyConnect includes a full CLI and interactive terminal menu (agyconnect menu) designed for headless Linux and SSH servers.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/70 py-8 text-center text-xs text-slate-400">
+    <div class="max-w-5xl mx-auto px-5 flex flex-wrap items-center justify-between gap-4">
+      <span>AgyConnect · <a href="https://javadsharifi.github.io/AgyConnect/" class="hover:text-white">Docs Home</a></span>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/javadSharifi/AgyConnect" target="_blank" rel="noopener noreferrer" class="hover:text-white">GitHub</a>
+        <a href="https://javadsharifi.github.io/AgyConnect/llms.txt" class="hover:text-white">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

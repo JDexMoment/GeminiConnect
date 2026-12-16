@@ -39,3 +39,42 @@ jobs:
       - uses: golangci/golangci-lint-action@v6
         with:
           version: latest
+
+  docs-seo-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check docs/*.html SEO tags and softwareVersion
+        run: |
+          python3 - <<'EOF'
+          import glob, os, re, subprocess, sys
+
+          errors = []
+          for path in sorted(glob.glob("docs/*.html")):
+              if os.path.basename(path).startswith("google"):
+                  continue
+              text = open(path, encoding="utf-8").read()
+              if not re.search(r"<title>[^<]+</title>", text):
+                  errors.append(f"{path}: missing <title>")
+              if not re.search(r'<meta\s+name="description"\s+content="[^"]+"\s*/?>', text):
+                  errors.append(f"{path}: missing meta description")
+              if not re.search(r'<link\s+rel="canonical"\s+href="https://[^"]+"\s*/?>', text):
+                  errors.append(f"{path}: missing canonical link")
+
+          latest_tag = subprocess.check_output(["git", "tag", "--sort=-v:refname"]).decode().splitlines()
+          if latest_tag:
+              expected = latest_tag[0].lstrip("v")
+              index_text = open("docs/index.html", encoding="utf-8").read()
+              m = re.search(r'"softwareVersion":\s*"([^"]+)"', index_text)
+              if not m:
+                  errors.append("docs/index.html: missing softwareVersion in schema")
+              elif m.group(1) != expected:
+                  errors.append(f"docs/index.html: softwareVersion {m.group(1)!r} != latest tag {expected!r}")
+
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print("All docs/*.html SEO checks passed.")
+          EOF

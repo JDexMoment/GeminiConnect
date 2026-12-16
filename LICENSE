@@ -1,33 +1,17 @@
-AgyConnect Source-Available License (All Rights Reserved)
+MIT License
 
 Copyright (c) 2026 javadSharifi (https://github.com/javadSharifi/AgyConnect)
-All Rights Reserved.
 
-1. Grant of Use
-You are permitted to view the source code and download, install, and run
-unmodified official releases of AgyConnect solely for personal or internal
-non-commercial use, provided that all copyright notices, branding, and
-attribution remain intact.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-2. Contributions-Only Modification Policy
-You may fork and modify the source code ONLY for the purpose of contributing
-improvements, bug fixes, or features back to the official AgyConnect
-repository (https://github.com/javadSharifi/AgyConnect) via Pull Request.
-Submitting a Pull Request or contribution does not grant any third-party
-redistribution, independent fork, or rebranding rights, and all accepted
-contributions are governed by this License.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-3. Restrictions (No Independent Forks, No Rebranding, No Redistribution)
-Without prior explicit written permission from the copyright holder (javadSharifi),
-you may NOT:
-  a) Publish, distribute, or maintain an independent fork or modified version
-     of the Software outside of contributing to the official repository;
-  b) Rename, rebrand, or remove or alter the "AgyConnect" name, logos, icons,
-     credits, or copyright notices, or distribute the Software under another name;
-  c) Sell, rent, lease, sublicense, or commercially redistribute the Software,
-     any component of it, or any derivative work.
-
-4. Disclaimer of Warranty
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
