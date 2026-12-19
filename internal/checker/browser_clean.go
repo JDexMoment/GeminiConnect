@@ -157,6 +157,96 @@ func attachOrLaunchManagedBrowser(ctx context.Context, paths *config.Paths, prox
 	return sess, "launched", nil
 }
 
+// flatPageSession attaches a flat CDP session to the first page target
+// (creating an about:blank page when none exists) and returns its session id.
+// Modern Chrome only implements Network.* and Storage.clearDataForOrigin
+// inside a page session — on the browser-level socket they answer
+// "wasn't found" / "Internal error".
+func flatPageSession(sess *BrowserSession) (string, error) {
+	res, err := sess.Call("Target.getTargets", map[string]any{}, 8*time.Second)
+	if err != nil {
+		return "", err
+	}
+	pageID := ""
+	if infos, ok := res["targetInfos"].([]any); ok {
+		for _, raw := range infos {
+			info, _ := raw.(map[string]any)
+			if info["type"] == "page" {
+				if tid, _ := info["targetId"].(string); tid != "" {
+					pageID = tid
+					break
+				}
+			}
+		}
+	}
+	if pageID == "" {
+		created, cErr := sess.Call("Target.createTarget", map[string]any{"url": "about:blank"}, 10*time.Second)
+		if cErr != nil {
+			return "", cErr
+		}
+		pageID, _ = created["targetId"].(string)
+		if pageID == "" {
+			return "", fmt.Errorf("createTarget returned no targetId")
+		}
+	}
+	att, err := sess.Call("Target.attachToTarget", map[string]any{"targetId": pageID, "flatten": true}, 8*time.Second)
+	if err != nil {
+		return "", err
+	}
+	sid, _ := att["sessionId"].(string)
+	if sid == "" {
+		return "", fmt.Errorf("attachToTarget returned no sessionId")
+	}
+	return sid, nil
+}
+
+// clearSessionData wipes cookies and per-origin site data. It reports whether
+// any cookie wipe succeeded, the origins cleared, and human-readable errors
+// for every failed call (kept for the UI step detail and the app log).
+func clearSessionData(ctx context.Context, sess *BrowserSession) (bool, []string, []string) {
+	var errs []string
+	var origins []string
+	cookiesCleared := false
+
+	sid, err := flatPageSession(sess)
+	if err != nil {
+		errs = append(errs, "page session: "+err.Error())
+	} else {
+		old := sess.sessionID
+		sess.sessionID = sid
+		defer func() { sess.sessionID = old }()
+
+		if _, cErr := sess.Call("Network.clearBrowserCookies", map[string]any{}, 8*time.Second); cErr == nil {
+			cookiesCleared = true
+		} else {
+			errs = append(errs, "Network.clearBrowserCookies: "+cErr.Error())
+		}
+		for _, origin := range GeminiCleanOrigins {
+			if ctx.Err() != nil {
+				errs = append(errs, "cancelled: "+ctx.Err().Error())
+				break
+			}
+			if _, oErr := sess.Call("Storage.clearDataForOrigin", map[string]any{
+				"origin":       origin,
+				"storageTypes": "all",
+			}, 10*time.Second); oErr == nil {
+				origins = append(origins, origin)
+			} else {
+				errs = append(errs, origin+": "+oErr.Error())
+			}
+		}
+	}
+
+	// Extra browser-level cookie wipe (exposed as Storage.clearCookies on
+	// modern Chrome; harmless "wasn't found" on older builds).
+	if _, sErr := sess.Call("Storage.clearCookies", map[string]any{}, 8*time.Second); sErr == nil {
+		cookiesCleared = true
+	} else {
+		errs = append(errs, "Storage.clearCookies: "+sErr.Error())
+	}
+	return cookiesCleared, origins, errs
+}
+
 // CleanGeminiSession wipes Google/Gemini site data in the managed browser
 // profile: all profile cookies plus per-origin storage (localStorage,
 // IndexedDB, caches, service workers) for GeminiCleanOrigins. It never touches
@@ -170,22 +260,17 @@ func CleanGeminiSession(ctx context.Context, paths *config.Paths, proxyURL strin
 	defer sess.Release()
 
 	rep := &SiteCleanReport{Browser: mode, Language: managedAcceptLanguages}
-	if _, err := sess.Call("Network.clearBrowserCookies", map[string]any{}, 8*time.Second); err == nil {
-		rep.CookiesCleared = true
+	cookies, origins, errs := clearSessionData(ctx, sess)
+	rep.CookiesCleared = cookies
+	rep.Origins = origins
+	for _, e := range errs {
+		config.DefaultLogger().Log("WARN", "unlock", "cookie clean: %s", e)
 	}
-	for _, origin := range GeminiCleanOrigins {
-		if ctx.Err() != nil {
-			return rep, ctx.Err()
-		}
-		if _, err := sess.Call("Storage.clearDataForOrigin", map[string]any{
-			"origin":       origin,
-			"storageTypes": "all",
-		}, 10*time.Second); err == nil {
-			rep.Origins = append(rep.Origins, origin)
-		}
+	if ctx.Err() != nil {
+		return rep, ctx.Err()
 	}
 	if !rep.CookiesCleared && len(rep.Origins) == 0 {
-		return rep, fmt.Errorf("browser storage cleanup failed for every origin")
+		return rep, fmt.Errorf("browser storage cleanup failed: %s", strings.Join(errs, "; "))
 	}
 	return rep, nil
 }

@@ -2797,8 +2797,10 @@
     const statusText = document.getElementById("unlock-status-text");
     if (statusText) {
       if (st.state === "running") statusText.textContent = t("unlock.running");
-      else if (st.state === "done") statusText.textContent = t("unlock.done");
-      else if (st.state === "error") statusText.textContent = t("unlock.failed");
+      else if (st.state === "done") {
+        const hasWarn = Array.isArray(st.steps) && st.steps.some((s) => s.status === "error");
+        statusText.textContent = t(hasWarn ? "unlock.doneWarn" : "unlock.done");
+      } else if (st.state === "error") statusText.textContent = t("unlock.failed");
     }
     const errBox = document.getElementById("unlock-error-box");
     if (errBox) {

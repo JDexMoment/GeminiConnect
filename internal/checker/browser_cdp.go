@@ -93,11 +93,12 @@ func BuildBrowserArgs(debugPort int, profileDir, proxyURL string, headless bool)
 
 // BrowserSession manages a Chromium CDP debugging session.
 type BrowserSession struct {
-	cmd     *exec.Cmd
-	ws      *cdpWS
-	tempDir string
-	port    int
-	msgID   atomic.Int64
+	cmd       *exec.Cmd
+	ws        *cdpWS
+	tempDir   string
+	port      int
+	sessionID string // optional flat-session id (Target.attachToTarget flatten)
+	msgID     atomic.Int64
 }
 
 // StartBrowserSession launches Chromium with CDP enabled and connects to its WebSocket debugger.
@@ -195,11 +196,15 @@ func waitForCDPWebSocket(ctx context.Context, port int, timeout time.Duration) (
 // Call sends a CDP JSON-RPC command and waits for its matching response.
 func (s *BrowserSession) Call(method string, params any, timeout time.Duration) (map[string]any, error) {
 	id := s.msgID.Add(1)
-	payload, err := json.Marshal(map[string]any{
+	msg := map[string]any{
 		"id":     id,
 		"method": method,
 		"params": params,
-	})
+	}
+	if s.sessionID != "" {
+		msg["sessionId"] = s.sessionID
+	}
+	payload, err := json.Marshal(msg)
 	if err != nil {
 		return nil, err
 	}

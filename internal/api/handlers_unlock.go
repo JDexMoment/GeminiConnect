@@ -334,7 +334,6 @@ func (s *Server) runUnlockJob(ctx context.Context, cfg unlockConfig) {
 
 	// ---- 5. Clear Gemini cookies & local site data in the managed browser
 	s.setUnlockStep("clean", "running", "")
-	cleanRan := false
 	if !cfg.CleanCookies {
 		s.setUnlockStep("clean", "skipped", "disabled in options")
 	} else {
@@ -345,28 +344,27 @@ func (s *Server) runUnlockJob(ctx context.Context, cfg unlockConfig) {
 		case err != nil:
 			warn("clean", err.Error())
 		default:
-			cleanRan = true
 			s.setUnlockStep("clean", "ok",
 				fmt.Sprintf("%d origins + cookies cleared — chat history stays on Google servers", len(rep.Origins)))
 		}
 	}
 
-	// ---- 6. Open Gemini (clean managed browser when available, else default browser)
+	// ---- 6. Open Gemini in the managed browser (forced proxy + hardened
+	// language profile); fall back to the default browser only when the
+	// managed browser is unavailable.
 	s.setUnlockStep("open", "running", "")
-	opened := false
-	if cleanRan {
-		if _, err := checker.OpenManagedURL(ctx, s.opts.Paths, proxyBase, checker.GeminiURL); err == nil {
-			s.setUnlockStep("open", "ok", "Gemini opened in the clean managed browser")
-			opened = true
-		}
-	}
-	if !opened {
-		if config.IsHeadless() {
-			s.setUnlockStep("open", "skipped", "headless environment — open "+checker.GeminiURL+" manually")
-		} else if err := OpenBrowser(checker.GeminiURL); err != nil {
-			failCritical("open", err.Error())
+	_, mErr := checker.OpenManagedURL(ctx, s.opts.Paths, proxyBase, checker.GeminiURL)
+	switch {
+	case mErr == nil:
+		s.setUnlockStep("open", "ok", "Gemini opened in the clean managed browser")
+	case config.IsHeadless():
+		s.setUnlockStep("open", "skipped", "headless environment — open "+checker.GeminiURL+" manually")
+	default:
+		if oErr := OpenBrowser(checker.GeminiURL); oErr != nil {
+			failCritical("open", oErr.Error())
 		} else {
-			s.setUnlockStep("open", "ok", "Gemini opened in the default browser")
+			s.setUnlockStep("open", "ok",
+				"Gemini opened in the default browser (managed browser unavailable: "+mErr.Error()+")")
 		}
 	}
 
