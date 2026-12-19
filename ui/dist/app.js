@@ -2689,6 +2689,180 @@
     }
   });
 
+  // One-Click Gemini / Antigravity Unlock
+  let unlockTimer = null;
+  const unlockModal = document.getElementById("unlock-modal");
+  const unlockSetup = document.getElementById("unlock-setup");
+  const unlockProgress = document.getElementById("unlock-progress");
+  const UNLOCK_STAGE_KEYS = ["proxy", "vpn", "verify", "system_proxy", "clean", "open", "antigravity"];
+
+  function stopUnlockPoll() {
+    if (unlockTimer) {
+      clearInterval(unlockTimer);
+      unlockTimer = null;
+    }
+  }
+
+  function setUnlockStage(key, cls, meta) {
+    const el = document.querySelector(`[data-unlock-stage="${key}"]`);
+    if (!el) return;
+    el.classList.remove("is-active", "is-done", "is-err");
+    if (cls) el.classList.add(cls);
+    const m = el.querySelector(".wizard-stage-meta");
+    if (m && meta !== undefined) m.textContent = meta;
+  }
+
+  function resetUnlockUI() {
+    stopUnlockPoll();
+    UNLOCK_STAGE_KEYS.forEach((k) => setUnlockStage(k, "", t("wizard.pending")));
+    const bar = document.getElementById("unlock-progress-bar");
+    if (bar) bar.style.width = "0%";
+    const statusText = document.getElementById("unlock-status-text");
+    if (statusText) statusText.textContent = t("unlock.idle");
+    document.getElementById("unlock-error-box")?.classList.add("hidden");
+    document.getElementById("btn-unlock-retry")?.classList.add("hidden");
+  }
+
+  async function loadUnlockConfig() {
+    try {
+      const cfg = await api("/api/unlock/config");
+      const sub = document.getElementById("unlock-sub-input");
+      if (sub && cfg.subscription_url) sub.value = cfg.subscription_url;
+      const map = {
+        "unlock-opt-refresh": cfg.refresh_nodes,
+        "unlock-opt-clean": cfg.clean_cookies,
+        "unlock-opt-sysproxy": cfg.system_proxy,
+        "unlock-opt-launch": cfg.launch_antigravity,
+      };
+      Object.entries(map).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el && val !== undefined) el.checked = !!val;
+      });
+    } catch (e) {
+      // Keep the checked defaults baked into the HTML.
+    }
+  }
+
+  async function openUnlockModal() {
+    unlockModal?.classList.remove("hidden");
+    unlockSetup?.classList.remove("hidden");
+    unlockProgress?.classList.add("hidden");
+    resetUnlockUI();
+    loadUnlockConfig();
+    try {
+      const st = await api("/api/unlock/status");
+      if (st.state === "running") {
+        unlockSetup?.classList.add("hidden");
+        unlockProgress?.classList.remove("hidden");
+        renderUnlockStatus(st);
+        startUnlockPoll();
+      }
+    } catch (e) {
+      // Status is optional — the modal still opens with defaults.
+    }
+  }
+
+  function closeUnlockModal() {
+    stopUnlockPoll();
+    unlockModal?.classList.add("hidden");
+  }
+
+  document.getElementById("btn-unlock-gemini")?.addEventListener("click", openUnlockModal);
+  document.getElementById("btn-unlock-close")?.addEventListener("click", closeUnlockModal);
+  document.getElementById("btn-unlock-close2")?.addEventListener("click", closeUnlockModal);
+  document.getElementById("btn-unlock-retry")?.addEventListener("click", () => {
+    unlockProgress?.classList.add("hidden");
+    unlockSetup?.classList.remove("hidden");
+    resetUnlockUI();
+  });
+  unlockModal?.addEventListener("click", (e) => {
+    if (e.target === unlockModal) closeUnlockModal();
+  });
+
+  function renderUnlockStatus(st) {
+    const steps = st.steps || [];
+    let doneCount = 0;
+    steps.forEach((step) => {
+      let cls = "";
+      if (step.status === "ok" || step.status === "skipped") cls = "is-done";
+      else if (step.status === "running") cls = "is-active";
+      else if (step.status === "error") cls = "is-err";
+      const meta = step.detail || (step.status === "pending" ? t("wizard.pending") : "");
+      setUnlockStage(step.key, cls, meta);
+      if (step.status === "ok" || step.status === "skipped") doneCount += 1;
+    });
+    const total = Math.max(1, steps.length || UNLOCK_STAGE_KEYS.length);
+    const bar = document.getElementById("unlock-progress-bar");
+    if (bar) bar.style.width = `${Math.round((doneCount / total) * 100)}%`;
+    const statusText = document.getElementById("unlock-status-text");
+    if (statusText) {
+      if (st.state === "running") statusText.textContent = t("unlock.running");
+      else if (st.state === "done") statusText.textContent = t("unlock.done");
+      else if (st.state === "error") statusText.textContent = t("unlock.failed");
+    }
+    const errBox = document.getElementById("unlock-error-box");
+    if (errBox) {
+      if (st.state === "error" && st.error) {
+        errBox.textContent = st.error;
+        errBox.classList.remove("hidden");
+      } else {
+        errBox.classList.add("hidden");
+      }
+    }
+    if (st.state === "done" || st.state === "error") {
+      document.getElementById("btn-unlock-retry")?.classList.remove("hidden");
+    }
+  }
+
+  function startUnlockPoll() {
+    stopUnlockPoll();
+    unlockTimer = setInterval(async () => {
+      try {
+        const st = await api("/api/unlock/status");
+        renderUnlockStatus(st);
+        if (st.state !== "running") {
+          stopUnlockPoll();
+          if (st.state === "done") {
+            await refreshAll();
+            runEndpointProbe();
+          }
+        }
+      } catch (e) {
+        stopUnlockPoll();
+        toast(e.message, true);
+      }
+    }, 900);
+  }
+
+  document.getElementById("btn-unlock-run")?.addEventListener("click", async () => {
+    const btn = document.getElementById("btn-unlock-run");
+    if (btn?.disabled) return;
+    const sub = (document.getElementById("unlock-sub-input")?.value || "").trim();
+    if (sub && !/^https?:\/\/\S+$/.test(sub)) {
+      toast(t("unlock.badSub"), true);
+      return;
+    }
+    const cfg = {
+      subscription_url: sub,
+      refresh_nodes: !!document.getElementById("unlock-opt-refresh")?.checked,
+      clean_cookies: !!document.getElementById("unlock-opt-clean")?.checked,
+      system_proxy: !!document.getElementById("unlock-opt-sysproxy")?.checked,
+      launch_antigravity: !!document.getElementById("unlock-opt-launch")?.checked,
+    };
+    if (btn) btn.disabled = true;
+    try {
+      await api("/api/unlock/run", { method: "POST", body: JSON.stringify(cfg) });
+      unlockSetup?.classList.add("hidden");
+      unlockProgress?.classList.remove("hidden");
+      resetUnlockUI();
+      startUnlockPoll();
+    } catch (e) {
+      toast(e.message, true);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+
   // Instant Disconnect & Dirty IP Alerts
   const NOTIF_PROMPT_KEY = "agy_notif_prompt_seen";
   const monitorState = {

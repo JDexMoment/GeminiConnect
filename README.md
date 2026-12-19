@@ -136,6 +136,20 @@ The Web UI supports **English**, **فارسی (Persian)**, and **Русский 
 3. **Accounts:** Snapshot active sessions, check **tier & remaining quota** across saved Google accounts, detect identity conflicts across credential stores, and switch or delete accounts with automatic rollback on failure.
 4. **Diagnostics & Updates:** Run system diagnostics (`doctor`), install/update **Xray-core** (SHA-256 verified with live download progress), inspect live logs, and stage/apply self-updates.
 
+### One-Button Unlock (Gemini + Antigravity)
+
+The Dashboard's **Unlock Gemini & Antigravity** button runs the whole unlock pipeline in a single click:
+
+1. **Proxy** — ensures the local MITM proxy daemon is running.
+2. **VPN** — imports your subscription link (or reuses the saved pool), scans configs with the Anti-DPI profile, speed-tests the top nodes, and activates the fastest healthy pool.
+3. **Verify** — probes Google through the exit IP and automatically switches nodes while the exit is restricted/blocked (up to 3 attempts).
+4. **System proxy** — routes your own browser's traffic through the local proxy (optional).
+5. **Clean** — clears `gemini.google.com` cookies and site data in the managed browser profile so stale sessions or location flags cannot block the login. **Chat history is preserved**: it lives on Google's servers, not in the browser profile — only browser-side session state is removed.
+6. **Open** — opens `gemini.google.com` in the clean managed browser (falls back to the default browser).
+7. **Antigravity** — launches (or relaunches) the Antigravity app with the proxy attached.
+
+Options (subscription URL, node refresh, cookie clean, system proxy, Antigravity launch) are persisted in `unlock_config.json` and edited from the unlock modal; live progress is shown step by step.
+
 ### Remote / VPS Web UI Access
 - **Via SSH Tunnel (Recommended on VPS):**
   ```bash

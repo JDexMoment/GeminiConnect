@@ -190,6 +190,10 @@ func fetchSubscriptionWithOptions(ctx context.Context, urls []string, proxy *net
 	return strings.Join(parts, "\n"), nil
 }
 
+// IsSubscriptionURL reports whether raw looks like an http(s) subscription
+// endpoint (as opposed to a bare proxy link).
+func IsSubscriptionURL(raw string) bool { return isSubscriptionURL(raw) }
+
 func isSubscriptionURL(raw string) bool {
 	s := strings.TrimSpace(raw)
 	low := strings.ToLower(s)

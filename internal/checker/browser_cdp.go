@@ -96,6 +96,7 @@ type BrowserSession struct {
 	cmd     *exec.Cmd
 	ws      *cdpWS
 	tempDir string
+	port    int
 	msgID   atomic.Int64
 }
 
@@ -163,7 +164,7 @@ func StartBrowserSession(ctx context.Context, paths *config.Paths, proxyURL stri
 		}
 		return nil, err
 	}
-	return &BrowserSession{cmd: cmd, ws: ws, tempDir: tempDir}, nil
+	return &BrowserSession{cmd: cmd, ws: ws, tempDir: tempDir, port: port}, nil
 }
 
 func waitForCDPWebSocket(ctx context.Context, port int, timeout time.Duration) (string, error) {
@@ -250,6 +251,20 @@ func (s *BrowserSession) Close() error {
 	}
 	return nil
 }
+
+// Release closes only the CDP connection, leaving the browser process running
+// so the user can keep working in the window that was opened for them.
+func (s *BrowserSession) Release() error {
+	if s.ws != nil {
+		err := s.ws.Close()
+		s.ws = nil
+		return err
+	}
+	return nil
+}
+
+// Port returns the CDP debugging port of the attached browser (0 when unknown).
+func (s *BrowserSession) Port() int { return s.port }
 
 // HasAuthCookies reports whether cookies contain Google auth session cookies.
 func HasAuthCookies(cookies []map[string]any) bool {

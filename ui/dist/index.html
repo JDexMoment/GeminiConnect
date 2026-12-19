@@ -378,6 +378,7 @@
 
                 <footer class="dash-card-footer dash-vpn-footer">
                   <div class="dash-vpn-actions-left">
+                    <button id="btn-unlock-gemini" type="button" class="dash-btn dash-btn-primary" data-i18n="unlock.btn">Unlock Gemini</button>
                     <button id="btn-start-wizard" type="button" class="dash-btn dash-btn-primary" data-i18n="dash.vpn.wizard">Setup Wizard</button>
                     <button id="btn-dash-vpn-connect" type="button" class="dash-btn dash-btn-secondary-accent" data-i18n="dash.vpn.connectTop">Connect Top Node</button>
                   </div>
@@ -1111,6 +1112,98 @@
             <button id="btn-wizard-stop" type="button" class="acct-btn acct-btn-danger" data-i18n="btn.stop">Stop</button>
             <button id="btn-wizard-retry" type="button" class="acct-btn acct-btn-secondary hidden" data-i18n="btn.retry">Try Again</button>
             <button id="btn-wizard-done" type="button" class="acct-btn acct-btn-primary hidden" data-i18n="btn.done">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="unlock-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="unlock-modal-title">
+      <div class="modal-card wizard-modal-card">
+        <div class="star-modal-header">
+          <h3 id="unlock-modal-title" data-i18n="unlock.title">One-Click Unlock: Gemini &amp; Antigravity</h3>
+          <button id="btn-unlock-close" type="button" class="cmd-btn cmd-btn-secondary cmd-icon-btn" aria-label="Close" data-i18n-aria="btn.close">&times;</button>
+        </div>
+
+        <div id="unlock-setup">
+          <p class="muted wizard-desc" data-i18n="unlock.desc">Connects your VPN subscription, verifies a clean exit IP, clears Gemini's local cookies and site data (chat history is stored on Google's servers and stays untouched), opens Gemini and launches Antigravity through the proxy.</p>
+
+          <label class="muted small" for="unlock-sub-input" data-i18n="unlock.subLabel">VPN subscription URL</label>
+          <input id="unlock-sub-input" type="text" class="dash-scan-input unlock-sub-input" placeholder="https://sub.example.com/s/..." data-i18n-placeholder="unlock.subPlaceholder" />
+
+          <div class="unlock-options">
+            <label class="vpn-check-pill wizard-check">
+              <input type="checkbox" id="unlock-opt-refresh" />
+              <span data-i18n="unlock.optRefresh">Refresh nodes from the subscription before connecting</span>
+            </label>
+            <label class="vpn-check-pill wizard-check">
+              <input type="checkbox" id="unlock-opt-clean" checked />
+              <span data-i18n="unlock.optClean">Clear Gemini cookies &amp; local site data (managed browser)</span>
+            </label>
+            <p class="muted small unlock-hint" data-i18n="unlock.optCleanHint">Only the app's managed browser profile is cleaned. Your chat history lives on Google servers and is not deleted.</p>
+            <label class="vpn-check-pill wizard-check">
+              <input type="checkbox" id="unlock-opt-sysproxy" checked />
+              <span data-i18n="unlock.optSysProxy">Route my system &amp; browser traffic through the VPN</span>
+            </label>
+            <label class="vpn-check-pill wizard-check">
+              <input type="checkbox" id="unlock-opt-launch" checked />
+              <span data-i18n="unlock.optLaunch">Launch Antigravity with the proxy attached</span>
+            </label>
+          </div>
+
+          <div class="btn-row">
+            <button id="btn-unlock-run" type="button" class="acct-btn acct-btn-primary" data-i18n="unlock.run">Unlock</button>
+          </div>
+        </div>
+
+        <div id="unlock-progress" class="hidden">
+          <div class="wizard-stages">
+            <div class="wizard-stage" data-unlock-stage="proxy">
+              <span class="wizard-stage-dot"></span>
+              <span class="wizard-stage-label" data-i18n="unlock.stage.proxy">1. Local MITM proxy</span>
+              <span class="wizard-stage-meta" data-i18n="wizard.pending">Pending</span>
+            </div>
+            <div class="wizard-stage" data-unlock-stage="vpn">
+              <span class="wizard-stage-dot"></span>
+              <span class="wizard-stage-label" data-i18n="unlock.stage.vpn">2. VPN from your subscription</span>
+              <span class="wizard-stage-meta" data-i18n="wizard.pending">Pending</span>
+            </div>
+            <div class="wizard-stage" data-unlock-stage="verify">
+              <span class="wizard-stage-dot"></span>
+              <span class="wizard-stage-label" data-i18n="unlock.stage.verify">3. Clean exit IP check</span>
+              <span class="wizard-stage-meta" data-i18n="wizard.pending">Pending</span>
+            </div>
+            <div class="wizard-stage" data-unlock-stage="system_proxy">
+              <span class="wizard-stage-dot"></span>
+              <span class="wizard-stage-label" data-i18n="unlock.stage.systemProxy">4. System proxy</span>
+              <span class="wizard-stage-meta" data-i18n="wizard.pending">Pending</span>
+            </div>
+            <div class="wizard-stage" data-unlock-stage="clean">
+              <span class="wizard-stage-dot"></span>
+              <span class="wizard-stage-label" data-i18n="unlock.stage.clean">5. Clear Gemini cookies</span>
+              <span class="wizard-stage-meta" data-i18n="wizard.pending">Pending</span>
+            </div>
+            <div class="wizard-stage" data-unlock-stage="open">
+              <span class="wizard-stage-dot"></span>
+              <span class="wizard-stage-label" data-i18n="unlock.stage.open">6. Open Gemini</span>
+              <span class="wizard-stage-meta" data-i18n="wizard.pending">Pending</span>
+            </div>
+            <div class="wizard-stage" data-unlock-stage="antigravity">
+              <span class="wizard-stage-dot"></span>
+              <span class="wizard-stage-label" data-i18n="unlock.stage.antigravity">7. Launch Antigravity</span>
+              <span class="wizard-stage-meta" data-i18n="wizard.pending">Pending</span>
+            </div>
+          </div>
+
+          <div class="vpn-progress-track wizard-progress-track">
+            <div id="unlock-progress-bar" class="vpn-progress-fill" style="width: 0%;"></div>
+          </div>
+          <p id="unlock-status-text" class="muted wizard-status-text" data-i18n="unlock.idle">Ready when you are.</p>
+
+          <div id="unlock-error-box" class="wizard-error-box hidden"></div>
+
+          <div class="btn-row wizard-footer-actions">
+            <button id="btn-unlock-close2" type="button" class="acct-btn acct-btn-secondary" data-i18n="btn.close">Close</button>
+            <button id="btn-unlock-retry" type="button" class="acct-btn acct-btn-primary hidden" data-i18n="btn.retry">Try Again</button>
           </div>
         </div>
       </div>

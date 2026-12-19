@@ -12,6 +12,7 @@ const (
 	opKindVPNScan     = "vpn_scan"
 	opKindXrayInstall = "xray_install"
 	opKindAccount     = "account_op"
+	opKindUnlock      = "unlock_op"
 )
 
 const (
@@ -82,7 +83,7 @@ func (c *opCoordinator) TryReserveRestart(opID string, extraBusyCheck func() str
 	if c.restartReserved {
 		return errRestartReserved
 	}
-	for _, kind := range []string{opKindVPNScan, opKindXrayInstall, opKindVPN, opKindAccount} {
+	for _, kind := range []string{opKindVPNScan, opKindXrayInstall, opKindVPN, opKindAccount, opKindUnlock} {
 		if c.activeOps[kind] > 0 {
 			return fmt.Errorf("cannot restart while %s is active", kind)
 		}

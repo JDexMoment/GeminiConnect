@@ -24,13 +24,13 @@ import (
 
 // Options configures the local Web UI and JSON API server.
 type Options struct {
-	Paths         *config.Paths
-	PreferredPort int
-	ListenAddr    string
-	Password      string
-	ExePath       string
-	AccountsMgr   *accounts.Manager
-	AutoAttach    bool
+	Paths            *config.Paths
+	PreferredPort    int
+	ListenAddr       string
+	Password         string
+	ExePath          string
+	AccountsMgr      *accounts.Manager
+	AutoAttach       bool
 	ShutdownCh       chan<- struct{}
 	RestartCh        chan<- struct{}
 	UpdatePublicKeys []ed25519.PublicKey
@@ -67,6 +67,7 @@ type Server struct {
 	closeOnce    sync.Once
 	uiURL        string
 	vpnOpMu      sync.Mutex
+	unlock       unlockRunState
 	authMu       sync.Mutex
 	authFailures map[string][]time.Time
 }
@@ -121,6 +122,7 @@ func NewServer(opts Options) (*Server, error) {
 		bootID:     fmt.Sprintf("%d", time.Now().UnixNano()),
 		remoteMode: remote,
 		scanJob:    scanJobState{State: "idle"},
+		unlock:     unlockRunState{State: "idle", Steps: newUnlockSteps()},
 		opCoord:    newOpCoordinator(),
 		updateOp:   updateOpRecord{status: updateOpStatus{State: updateStateIdle}},
 	}, nil
@@ -176,6 +178,10 @@ func (s *Server) Start(ctx context.Context) (string, error) {
 	apiMux.HandleFunc("/api/vpn/scan", s.handleVPNScan)
 	apiMux.HandleFunc("/api/vpn/scan/stop", s.handleVPNScanStop)
 	apiMux.HandleFunc("/api/vpn/scan/status", s.handleVPNScanStatus)
+
+	apiMux.HandleFunc("/api/unlock/config", s.handleUnlockConfig)
+	apiMux.HandleFunc("/api/unlock/run", s.handleUnlockRun)
+	apiMux.HandleFunc("/api/unlock/status", s.handleUnlockStatus)
 
 	apiMux.HandleFunc("/api/accounts", s.handleAccountsList)
 	apiMux.HandleFunc("/api/accounts/quota", s.handleAccountsQuota)

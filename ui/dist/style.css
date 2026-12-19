@@ -4103,3 +4103,21 @@ html.light .dash-quota-pill.is-warn {
   flex-direction: column;
   gap: 4px;
 }
+
+/* One-Click Unlock modal */
+.unlock-sub-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 4px;
+}
+.unlock-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0;
+}
+.unlock-hint {
+  margin: -2px 0 2px 4px;
+  line-height: 16px;
+  opacity: 0.85;
+}
