@@ -129,9 +129,11 @@ if [ -n "$APP_BUNDLE" ]; then
   rm -f "${AGY_INSTALL_DIR}/agyconnect"
   ln -sf "$APP_BIN" "${AGY_INSTALL_DIR}/agyconnect"
   rm -f "${HOME}/.config/agy-proxy/app.stamp"
+  "$APP_BIN" shim install >/dev/null 2>&1 || true
   echo "Updated ${APP_BUNDLE} and linked ${AGY_INSTALL_DIR}/agyconnect"
 else
   install_atomic "${TMP_DIR}/${ASSET}" "${AGY_INSTALL_DIR}/agyconnect"
+  "${AGY_INSTALL_DIR}/agyconnect" shim install >/dev/null 2>&1 || true
   echo "Installed agyconnect to ${AGY_INSTALL_DIR}/agyconnect"
   if [ "$OS" = "linux" ] && { [ -n "${DISPLAY:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ] || [ -d "${HOME}/Desktop" ]; }; then
     if [ "$(id -u)" -eq 0 ]; then

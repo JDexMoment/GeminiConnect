@@ -86,6 +86,7 @@ if [ -d "$USER_DESKTOP" ]; then
 fi
 
 echo "Installed AgyConnect to ${INSTALL_DIR}/agyconnect"
+"${INSTALL_DIR}/agyconnect" shim install >/dev/null 2>&1 || true
 echo "Application menu entry created at ${DESKTOP_DIR}/agyconnect.desktop"
 
 if [ -n "${DISPLAY:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; then

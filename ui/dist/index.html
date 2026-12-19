@@ -143,11 +143,6 @@
         </svg>
 
         <div class="sidebar-top">
-          <div class="sidebar-menu-label">
-            <span>Menu</span>
-            <span class="sidebar-menu-dot"></span>
-          </div>
-
           <nav class="tabs sidebar-nav" role="tablist" aria-label="Primary">
             <button type="button" role="tab" aria-selected="true" class="tab sidebar-nav-item active" data-tab="dashboard">
               <span class="sidebar-nav-icon">
@@ -190,14 +185,15 @@
           </nav>
         </div>
 
-        <div class="sidebar-brand-card">
-          <div class="sidebar-brand-badge">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 3L4 20H8.2L10 15.8H14L15.8 20H20L12 3ZM10.9 12.8L12 9.8L13.1 12.8H10.9Z" fill="#2DF59D" />
-            </svg>
+        <div class="sidebar-footer-status">
+          <div class="sidebar-footer-brand">
+            <span>AgyConnect</span>
+            <span id="sidebar-version-badge" class="sidebar-footer-ver">v2</span>
           </div>
-          <p class="sidebar-brand-name">AgyConnect</p>
-          <p class="sidebar-brand-tagline">Stay Connected,<br>Without Limits.</p>
+          <div id="sidebar-status-line" class="sidebar-footer-state">
+            <span class="sidebar-footer-dot"></span>
+            <span id="sidebar-status-text" data-i18n="dash.proxy.running">Running</span>
+          </div>
         </div>
       </aside>
 
@@ -221,6 +217,19 @@
         <!-- Tab 1: Dashboard -->
         <section id="tab-dashboard" role="tabpanel" class="tab-panel active">
           <div class="dash-workspace">
+            <header class="dash-page-header">
+              <div class="dash-page-title-group">
+                <div class="dash-page-title-row">
+                  <h1 class="dash-page-title" data-i18n="nav.dashboard">Dashboard</h1>
+                  <span id="dash-proxy-badge" role="status" class="dash-pill is-primary">
+                    <span class="dash-pill-dot"></span>
+                    <span id="dash-proxy-status-text" class="dash-pill-text" data-i18n="dash.proxy.running">Running</span>
+                  </span>
+                </div>
+                <p class="dash-page-subtitle" data-i18n="dash.pageSubtitle">Manage your proxy, VPN and accounts.</p>
+              </div>
+            </header>
+
             <!-- Persistent Status / Error Alert Banner -->
             <div id="dash-alert-banner" class="dash-alert-banner hidden" role="alert">
               <div class="dash-alert-content">
@@ -233,39 +242,27 @@
               <div id="dash-alert-actions" class="dash-alert-actions"></div>
             </div>
 
-            <!-- 2x2 Bento Grid -->
+            <!-- 2-Column Dashboard Grid + Full-Width CLI Strip -->
             <div class="dash-bento-grid">
-              <!-- CARD 1: Hero Proxy Status -->
+              <!-- CARD 1: Local MITM Proxy -->
               <article class="dash-card dash-card-hero">
-                <svg class="hero-card-wave" viewBox="0 0 300 180" fill="none" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="heroCardWave" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#10B981" stop-opacity="0.0"></stop>
-                      <stop offset="50%" stop-color="#10B981" stop-opacity="0.28"></stop>
-                      <stop offset="100%" stop-color="#2DF59D" stop-opacity="0.12"></stop>
-                    </linearGradient>
-                  </defs>
-                  <path d="M40 0C120 80 190 25 300 90V0H40Z" fill="url(#heroCardWave)"></path>
-                  <path d="M60 12C150 95 215 35 300 105" stroke="#2DF59D" stroke-opacity="0.3" stroke-width="1.5"></path>
-                </svg>
-
-                <header class="dash-hero-header">
-                  <div id="dash-hero-orb" class="dash-hero-orb is-ready" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  </div>
-                  <div class="dash-hero-copy">
-                    <div class="dash-hero-title-row">
-                      <h1 id="dash-hero-title" class="dash-hero-title" data-i18n="dash.proxy.title">Local MITM Proxy</h1>
-                      <span id="dash-proxy-badge" role="status" class="dash-pill is-primary">
-                        <span class="dash-pill-dot"></span>
-                        <span id="dash-proxy-status-text" class="dash-pill-text" data-i18n="dash.proxy.running">Running</span>
-                      </span>
+                <header class="dash-card-header">
+                  <div class="dash-title-group">
+                    <div id="dash-hero-orb" class="dash-hero-orb is-ready" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                        <polyline points="2 17 12 22 22 17" />
+                        <polyline points="2 12 12 17 22 12" />
+                      </svg>
                     </div>
-                    <p id="dash-hero-subtitle" class="dash-hero-subtitle">Your local proxy &amp; CA bridge are active.</p>
+                    <h2 id="dash-hero-title" class="dash-heading" data-i18n="dash.proxy.title">Local MITM Proxy</h2>
+                    <span id="dash-hero-inline-status" class="dash-inline-status is-primary">
+                      <span class="dash-pill-dot"></span>
+                      <span id="dash-hero-inline-text" data-i18n="dash.proxy.active">Active</span>
+                    </span>
                   </div>
                 </header>
+                <p id="dash-hero-subtitle" class="dash-hero-subtitle hidden">Your local proxy &amp; CA bridge are active.</p>
 
                 <!-- 3 Telemetry Stats -->
                 <div class="dash-telemetry-grid">
@@ -285,15 +282,15 @@
                       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                     </svg>
                     <div class="dash-metric">
-                      <span class="dash-metric-label" data-i18n="dash.proxy.caCert">CA Cert</span>
+                      <span class="dash-metric-label" data-i18n="dash.proxy.caCert">CA certificate</span>
                       <span id="dash-ca-cert" class="dash-metric-md dash-text-primary">-</span>
                     </div>
                   </div>
 
                   <div class="dash-telemetry-item">
-                    <svg class="dash-telemetry-icon is-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                      <polyline points="9 12 11 14 15 10" />
+                    <svg class="dash-telemetry-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="4 17 10 11 4 5" />
+                      <line x1="12" y1="19" x2="20" y2="19" />
                     </svg>
                     <div class="dash-metric">
                       <span class="dash-metric-label" data-i18n="dash.proxy.antigravity">Antigravity</span>
@@ -317,52 +314,35 @@
                     <button id="btn-proxy-disable" type="button" class="dash-btn dash-btn-secondary" data-i18n="dash.proxy.disable">Disable Proxy</button>
                   </div>
 
-                  <div class="dash-sysproxy-box">
-                    <div class="dash-sysproxy-row">
-                      <span class="dash-sysproxy-label">
-                        <span data-i18n="dash.proxy.sysProxyLabel">System Proxy</span>
-                        <span class="dash-sysproxy-opt" data-i18n="dash.proxy.sysProxyOpt">(Optional)</span>
-                      </span>
-                      <button id="btn-sysproxy-toggle" type="button" class="dash-btn-sm dash-btn-secondary dash-sysproxy-pill" title="Route system &amp; browser traffic (e.g. Gemini, filtered sites) through AgyConnect" data-i18n-title="dash.proxy.sysProxyTitle">
-                        <svg class="dash-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <circle cx="12" cy="12" r="10" />
-                          <line x1="2" y1="12" x2="22" y2="12" />
-                          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                        </svg>
-                        <span id="btn-sysproxy-text" data-i18n="dash.proxy.sysProxyOff">System Proxy: Off</span>
-                      </button>
+                  <div class="dash-sysproxy-bar">
+                    <div class="dash-sysproxy-info">
+                      <svg class="dash-sysproxy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                        <line x1="8" y1="21" x2="16" y2="21" />
+                        <line x1="12" y1="17" x2="12" y2="21" />
+                      </svg>
+                      <div class="dash-sysproxy-copy">
+                        <span class="dash-sysproxy-label" data-i18n="dash.proxy.sysProxyLabel">System proxy</span>
+                        <p class="dash-sysproxy-hint" data-i18n="dash.proxy.sysProxyHint">Route other apps through AgyConnect.</p>
+                      </div>
                     </div>
-                    <p class="dash-sysproxy-hint" data-i18n="dash.proxy.sysProxyHint">Only needed if you want your browser or Windows apps (like Gemini web) to use AgyConnect's VPN. Antigravity doesn't need this when launched above.</p>
+                    <button id="btn-sysproxy-toggle" type="button" class="dash-switch-btn" title="Route system &amp; browser traffic (e.g. Gemini, filtered sites) through AgyConnect" data-i18n-title="dash.proxy.sysProxyTitle">
+                      <span class="dash-switch-track" aria-hidden="true"><span class="dash-switch-thumb"></span></span>
+                      <span id="btn-sysproxy-text" class="dash-switch-text" data-i18n="dash.proxy.toggleOff">Off</span>
+                    </button>
                   </div>
                 </footer>
               </article>
 
-              <!-- CARD 2: Built-in VPN & Exit IP -->
+              <!-- CARD 2: VPN & Exit IP -->
               <article class="dash-card dash-card-vpn">
-                <!-- Subtle Dotted World Map Graphic -->
-                <svg class="vpn-world-map" viewBox="0 0 260 150" fill="none" aria-hidden="true">
-                  <g fill="#64748B">
-                    <circle cx="30" cy="40" r="1.6"></circle><circle cx="42" cy="36" r="1.6"></circle><circle cx="54" cy="42" r="1.6"></circle><circle cx="48" cy="54" r="1.6"></circle>
-                    <circle cx="70" cy="82" r="1.6"></circle><circle cx="78" cy="94" r="1.6"></circle><circle cx="74" cy="108" r="1.6"></circle>
-                    <circle cx="122" cy="32" r="1.6"></circle><circle cx="134" cy="36" r="1.6"></circle><circle cx="146" cy="32" r="1.6"></circle><circle cx="158" cy="38" r="1.6"></circle>
-                    <circle cx="132" cy="54" r="1.6"></circle><circle cx="142" cy="64" r="1.6"></circle><circle cx="152" cy="58" r="1.6"></circle>
-                    <circle cx="138" cy="82" r="1.6"></circle><circle cx="146" cy="94" r="1.6"></circle><circle cx="144" cy="108" r="1.6"></circle>
-                    <circle cx="172" cy="44" r="1.6"></circle><circle cx="186" cy="42" r="1.6"></circle><circle cx="198" cy="48" r="1.6"></circle><circle cx="212" cy="52" r="1.6"></circle>
-                    <circle cx="182" cy="64" r="1.6"></circle><circle cx="194" cy="70" r="1.6"></circle><circle cx="206" cy="68" r="1.6"></circle>
-                    <circle cx="218" cy="106" r="1.6"></circle><circle cx="230" cy="112" r="1.6"></circle>
-                  </g>
-                  <circle cx="166" cy="64" r="14" fill="#2DF59D" fill-opacity="0.22"></circle>
-                  <circle cx="166" cy="64" r="5" fill="#2DF59D"></circle>
-                </svg>
-
                 <div class="dash-card-body">
                   <header class="dash-card-header">
                     <div class="dash-title-group">
-                      <svg class="dash-icon dash-icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                      <svg class="dash-icon dash-icon-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                       </svg>
-                      <h2 class="dash-heading" data-i18n="dash.vpn.title">Built-in VPN &amp; Exit IP</h2>
+                      <h2 class="dash-heading" data-i18n="dash.vpn.title">VPN &amp; Exit IP</h2>
                     </div>
                     <span id="dash-vpn-badge" role="status" class="dash-pill is-secondary">
                       <span class="dash-pill-dot"></span>
@@ -372,19 +352,72 @@
 
                   <div class="dash-exit-block">
                     <div class="dash-exit-top">
-                      <span id="dash-exit-ip" class="dash-metric-lg" data-i18n="dash.vpn.notProbed">Not probed</span>
-                      <span id="dash-exit-latency" class="dash-ping-badge">-</span>
+                      <span id="dash-exit-ip" class="dash-exit-ip" data-i18n="dash.vpn.notProbed">Not probed</span>
+                    </div>
+                    <div id="dash-exit-country" class="dash-exit-country">
+                      <span id="dash-exit-org" class="dash-exit-subtitle" data-i18n="dash.vpn.clickCheckIp">Click Check IP to probe exit address</span>
                     </div>
                     <p id="dash-vpn-active-node" class="dash-vpn-active-node hidden"></p>
-                    <p id="dash-exit-org" class="dash-exit-subtitle" data-i18n="dash.vpn.clickCheckIp">Click Check IP to probe exit address</p>
+
+                    <div class="dash-exit-meta">
+                      <div class="dash-exit-meta-row">
+                        <span class="dash-exit-meta-key" data-i18n="dash.vpn.providerLabel">Provider</span>
+                        <span id="dash-exit-provider" class="dash-exit-meta-val">-</span>
+                      </div>
+                      <div class="dash-exit-meta-row">
+                        <span class="dash-exit-meta-key" data-i18n="dash.vpn.routeLabel">Route</span>
+                        <span id="dash-exit-route" class="dash-exit-meta-val">-</span>
+                      </div>
+                      <div class="dash-exit-meta-row">
+                        <span class="dash-exit-meta-key" data-i18n="dash.vpn.latencyLabel">Latency</span>
+                        <span id="dash-exit-latency" class="dash-ping-badge">-</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <footer class="dash-card-footer">
-                  <button id="btn-start-wizard" type="button" class="dash-btn dash-btn-primary" data-i18n="dash.vpn.wizard">Setup Wizard</button>
-                  <button id="btn-dash-vpn-connect" type="button" class="dash-btn dash-btn-secondary-accent dash-btn-flex" data-i18n="dash.vpn.connectTop">Connect Top Node</button>
-                  <button id="btn-check-ip" type="button" class="dash-btn dash-btn-secondary" data-i18n="dash.vpn.checkIp">Check IP</button>
+                <footer class="dash-card-footer dash-vpn-footer">
+                  <div class="dash-vpn-actions-left">
+                    <button id="btn-start-wizard" type="button" class="dash-btn dash-btn-primary" data-i18n="dash.vpn.wizard">Setup Wizard</button>
+                    <button id="btn-dash-vpn-connect" type="button" class="dash-btn dash-btn-secondary-accent" data-i18n="dash.vpn.connectTop">Connect Top Node</button>
+                  </div>
+                  <button id="btn-check-ip" type="button" class="dash-btn dash-btn-secondary">
+                    <svg class="cmd-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8" />
+                      <path d="m21 21-4.3-4.3" />
+                    </svg>
+                    <span data-i18n="dash.vpn.checkIp">Check IP</span>
+                  </button>
                 </footer>
+              </article>
+
+              <!-- ROW 2: Full-Width Antigravity CLI Bar -->
+              <article class="dash-card dash-cli-strip">
+                <div class="dash-cli-strip-left">
+                  <div class="dash-cli-icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="4 17 10 11 4 5" />
+                      <line x1="12" y1="19" x2="20" y2="19" />
+                    </svg>
+                  </div>
+                  <span class="dash-cli-title" data-i18n="dash.proxy.cliLabel">Antigravity CLI</span>
+                </div>
+
+                <div class="dash-cli-strip-mid" dir="ltr">
+                  <code id="dash-cli-exec-cmd" class="dash-cli-cmd">agyconnect exec -- agy</code>
+                  <button id="btn-copy-cli-cmd" type="button" class="dash-btn dash-btn-secondary dash-cli-copy-btn">
+                    <svg class="cmd-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <span data-i18n="dash.proxy.cliCopy">Copy</span>
+                  </button>
+                </div>
+
+                <div class="dash-cli-strip-right">
+                  <span id="dash-cli-shim-pill" class="dash-cli-pill" data-i18n="dash.proxy.cliManual">Manual</span>
+                  <span class="dash-cli-strip-hint" data-i18n="dash.proxy.cliHint">Run agy from your terminal.</span>
+                </div>
               </article>
 
               <!-- CARD 3: VPN Pool -->
@@ -451,9 +484,9 @@
                       </svg>
                       <h2 class="dash-heading" data-i18n="dash.accounts.title">Accounts</h2>
                     </div>
-                    <div class="btn-row" style="gap:6px;margin:0">
-                      <button id="btn-dash-save-account" type="button" class="dash-btn-sm dash-btn-outlined-accent hidden" data-i18n="acct.save">Save Current</button>
-                      <button id="btn-dash-add-account" type="button" class="dash-btn-sm dash-btn-outlined-accent" data-i18n="dash.accounts.add">+ Add Account</button>
+                    <div class="btn-row" style="gap:8px;margin:0">
+                      <button id="btn-dash-save-account" type="button" class="dash-btn-sm dash-btn-secondary hidden" data-i18n="acct.save">Save Current</button>
+                      <button id="btn-dash-add-account" type="button" class="dash-btn-sm dash-btn-primary-sm" data-i18n="dash.accounts.add">+ Add Account</button>
                     </div>
                   </header>
 
@@ -479,9 +512,10 @@
               </div>
               <button id="btn-dash-reprobe" type="button" class="dash-reprobe-btn">
                 <svg class="cmd-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="12" y1="16" x2="12" y2="12" />
-                  <line x1="12" y1="8" x2="12.01" y2="8" />
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                  <path d="M16 16h5v5" />
                 </svg>
                 <span data-i18n="dash.health.reprobe">Re-probe</span>
               </button>

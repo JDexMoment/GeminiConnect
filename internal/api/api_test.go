@@ -1417,3 +1417,34 @@ func TestTrafficEndpointsLifecycle(t *testing.T) {
 		t.Fatalf("DELETE /api/traffic = %d, want 200", resp.StatusCode)
 	}
 }
+
+func TestCliExecFallbackCmdForOS(t *testing.T) {
+	notFound := func(string) (string, error) { return "", os.ErrNotExist }
+	found := func(string) (string, error) { return "/usr/local/bin/agyconnect", nil }
+
+	cases := []struct {
+		name     string
+		exe      string
+		goos     string
+		lookPath func(string) (string, error)
+		want     string
+	}{
+		{"in path", `/tmp/agyconnect`, "darwin", found, "agyconnect exec -- agy"},
+		{"empty exe", "", "linux", notFound, "agyconnect exec -- agy"},
+		{"windows spaces", `C:\Program Files\AgyConnect\agyconnect.exe`, "windows", notFound, `"C:\Program Files\AgyConnect\agyconnect.exe" exec -- agy`},
+		{"windows simple", `C:\AgyConnect\agyconnect.exe`, "windows", notFound, `C:\AgyConnect\agyconnect.exe exec -- agy`},
+		{"posix spaces and dollar", `/Applications/My $App/agyconnect`, "darwin", notFound, `'/Applications/My $App/agyconnect' exec -- agy`},
+		{"posix single quote", `/tmp/bob's/agyconnect`, "linux", notFound, `'/tmp/bob'\''s/agyconnect' exec -- agy`},
+		{"posix simple", `/opt/agyconnect`, "linux", notFound, `/opt/agyconnect exec -- agy`},
+	}
+	for _, tc := range cases {
+		if got := cliExecFallbackCmdForOS(tc.exe, tc.goos, tc.lookPath); got != tc.want {
+			t.Errorf("%s: got %q, want %q", tc.name, got, tc.want)
+		}
+	}
+	psGot := cliExecPowerShellCmdForOS(`C:\Program Files\AgyConnect\agyconnect.exe`, "windows", notFound)
+	psWant := `& "C:\Program Files\AgyConnect\agyconnect.exe" exec -- agy`
+	if psGot != psWant {
+		t.Errorf("windows powershell fallback: got %q, want %q", psGot, psWant)
+	}
+}

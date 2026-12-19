@@ -41,6 +41,49 @@ func ServiceStatus(_ *config.Paths) ServiceInfo {
 	return serviceStatusLinux(defaultLinuxServicePaths(), hasSystemctl == nil)
 }
 
+func serviceMatchesExecutable(_ *config.Paths, exePath string) bool {
+	if strings.TrimSpace(exePath) == "" {
+		return true
+	}
+	cfg := defaultLinuxServicePaths()
+	_, hasSystemctl := exec.LookPath("systemctl")
+	target := cfg.unitPath
+	if !cfg.isRoot && hasSystemctl != nil && cfg.autostartPath != "" {
+		target = cfg.autostartPath
+	}
+	data, err := os.ReadFile(target)
+	if err != nil {
+		return true
+	}
+	return linuxServiceContentMatchesExe(string(data), exePath, !cfg.isRoot && hasSystemctl != nil)
+}
+
+func linuxServiceContentMatchesExe(content, exePath string, isDesktop bool) bool {
+	key := "ExecStart="
+	if isDesktop {
+		key = "Exec="
+	}
+	for _, rawLine := range strings.Split(content, "\n") {
+		line := strings.TrimSpace(rawLine)
+		if !strings.HasPrefix(line, key) {
+			continue
+		}
+		val := strings.TrimSpace(strings.TrimPrefix(line, key))
+		if !isDesktop {
+			val = strings.TrimLeft(val, "-@:+!")
+		}
+		tokens := splitCommandLine(val)
+		if len(tokens) == 0 {
+			continue
+		}
+		execToken := strings.ReplaceAll(tokens[0], "%%", "%")
+		if execToken == exePath {
+			return true
+		}
+	}
+	return false
+}
+
 func serviceStatusLinux(cfg linuxServicePathsConfig, hasSystemctl bool) ServiceInfo {
 	kind := "systemd-user"
 	if cfg.isRoot {

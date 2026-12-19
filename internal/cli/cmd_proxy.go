@@ -142,6 +142,7 @@ func newUpCmd(opts *rootOpts) *cobra.Command {
 			if err != nil {
 				return err
 			}
+			launcher.EnsureAgyShimAuto(paths, exe)
 			fmt.Printf("Proxy running on 127.0.0.1:%d\n", port)
 			if enableSvc {
 				if err := launcher.EnableService(paths, exe); err != nil {
@@ -201,6 +202,7 @@ func newStatusCmd(opts *rootOpts) *cobra.Command {
 			port := launcher.FindHealthyPort(opts.port, paths, true)
 			rt, _ := vpn.LoadVPNRuntime(paths)
 			svc := launcher.ServiceStatus(paths)
+			shimSt := launcher.ShimStatus(paths)
 			acctMgr, _ := accounts.NewManager(paths, nil, nil, nil)
 			var email string
 			if acctMgr != nil {
@@ -210,6 +212,7 @@ func newStatusCmd(opts *rootOpts) *cobra.Command {
 			fmt.Printf("Proxy   : running=%v port=%d\n", port > 0, port)
 			fmt.Printf("VPN     : %s (%s)\n", rt.Status, rt.ServerName)
 			fmt.Printf("Service : %s installed=%v enabled=%v\n", svc.Kind, svc.Installed, svc.Enabled)
+			fmt.Printf("CLI Shim: installed=%v in_path=%v\n", shimSt.Installed, shimSt.InPath)
 			fmt.Printf("Account : %s\n", email)
 			return nil
 		},
@@ -337,6 +340,7 @@ func newUpdateCmd(opts *rootOpts) *cobra.Command {
 				}); err != nil {
 					return err
 				}
+				launcher.EnsureAgyShimAuto(paths, exe)
 				fmt.Println("Update applied successfully.")
 			}
 			return nil

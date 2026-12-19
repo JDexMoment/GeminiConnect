@@ -212,6 +212,7 @@ agyconnect account switch work
 | `agyconnect doctor` | بررسی سلامت کامل سیستم، گواهی CA، پورت‌ها و مخازن اکانت | `agyconnect doctor` |
 | `agyconnect check-ip` | تست دسترسی به گوگل، اندپوینت‌های Antigravity و موقعیت IP خروجی | `--proxy <url>` |
 | `agyconnect exec -- <cmd>` | اجرای هر دستور با تزریق خودکار متغیرهای پروکسی و CA | `agyconnect exec -- agy` |
+| `agyconnect shim` | مدیریت شیم شفاف `agy` در `PATH` برای اتصال خودکار دستور `agy` بدون `exec` | `agyconnect shim install`، `agyconnect shim uninstall` |
 | `agyconnect proxy` | اجرای پروکسی MITM + سوپروایزر VPN در پیش‌زمینه | `--strict-port`، `--upstream <url>` |
 | `agyconnect watch` | پایش و اتصال خودکار به فرآیند Antigravity در پیش‌زمینه | `agyconnect watch` |
 | `agyconnect web` | راه‌اندازی سرور پنل وب داخلی | `--listen 127.0.0.1:8990`، `--password <pass>`، `--no-browser` |

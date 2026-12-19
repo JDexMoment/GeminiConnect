@@ -96,6 +96,21 @@ func (p *Paths) VPNRuntimeFile() string { return filepath.Join(p.BaseDir, "vpn_r
 // XrayBinDir returns the directory storing downloaded xray binaries.
 func (p *Paths) XrayBinDir() string { return filepath.Join(p.BaseDir, "bin") }
 
+// ShimsDir returns the directory storing transparent CLI wrapper shims (e.g. agy).
+func (p *Paths) ShimsDir() string { return filepath.Join(p.BaseDir, "shims") }
+
+// ShimPath returns the path to the agy CLI shim inside ShimsDir.
+func (p *Paths) ShimPath() string {
+	name := "agy"
+	if runtime.GOOS == "windows" {
+		name = "agy.exe"
+	}
+	return filepath.Join(p.ShimsDir(), name)
+}
+
+// ShimDisabledFile returns the marker file indicating the user uninstalled the agy shim.
+func (p *Paths) ShimDisabledFile() string { return filepath.Join(p.BaseDir, ".shim_disabled") }
+
 // ConfigsFile returns the path to the saved proxy/VPN configs file.
 func (p *Paths) ConfigsFile() string { return filepath.Join(p.BaseDir, "configs.txt") }
 

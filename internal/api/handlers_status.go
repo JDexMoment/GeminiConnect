@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -72,10 +73,14 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 		xrayBinDir = s.opts.Paths.XrayBinDir()
 	}
 	xrayExeBinDir := ""
-	if exe := s.opts.ExePath; exe != "" {
-		xrayExeBinDir = filepath.Join(filepath.Dir(exe), "bin")
-	} else if exe, err := os.Executable(); err == nil && exe != "" {
-		xrayExeBinDir = filepath.Join(filepath.Dir(exe), "bin")
+	exePath := s.opts.ExePath
+	if exePath == "" {
+		if exe, err := os.Executable(); err == nil {
+			exePath = exe
+		}
+	}
+	if exePath != "" {
+		xrayExeBinDir = filepath.Join(filepath.Dir(exePath), "bin")
 	}
 	diags := launcher.RunDiagnosticsWithPort(s.opts.Paths, s.opts.PreferredPort, port)
 	diags = append(diags, launcher.DiagnosticCheck{
@@ -110,6 +115,9 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 		"active_account":    activeAcct,
 		"saved_accounts":    savedCount,
 		"system_proxy":      sysproxy.Status(s.opts.Paths, port),
+		"cli_shim":          launcher.ShimStatus(s.opts.Paths),
+		"cli_exec_cmd":      cliExecFallbackCmd(exePath),
+		"cli_exec_cmd_ps":   cliExecPowerShellCmdForOS(exePath, runtime.GOOS, exec.LookPath),
 		"diagnostics":       diags,
 		"star_prompt": map[string]any{
 			"show":         updater.ShouldShowStarPrompt(s.opts.Paths, time.Now()),
@@ -1087,4 +1095,38 @@ func (s *Server) handleShutdown(w http.ResponseWriter, r *http.Request) {
 		default:
 		}
 	}
+}
+
+func cliExecFallbackCmd(exePath string) string {
+	return cliExecFallbackCmdForOS(exePath, runtime.GOOS, exec.LookPath)
+}
+
+func cliExecFallbackCmdForOS(exePath, goos string, lookPath func(string) (string, error)) string {
+	if lookPath != nil {
+		if _, err := lookPath("agyconnect"); err == nil {
+			return "agyconnect exec -- agy"
+		}
+	}
+	exePath = strings.TrimSpace(exePath)
+	if exePath == "" {
+		return "agyconnect exec -- agy"
+	}
+	if goos == "windows" {
+		if strings.ContainsAny(exePath, " \t&()[]{}^=;!'+,`~") {
+			return `"` + exePath + `" exec -- agy`
+		}
+		return exePath + " exec -- agy"
+	}
+	if strings.ContainsAny(exePath, " \t'\"\\$`!&();<>|*?[]{}~#") {
+		return "'" + strings.ReplaceAll(exePath, "'", `'\''`) + "' exec -- agy"
+	}
+	return exePath + " exec -- agy"
+}
+
+func cliExecPowerShellCmdForOS(exePath, goos string, lookPath func(string) (string, error)) string {
+	cmd := cliExecFallbackCmdForOS(exePath, goos, lookPath)
+	if goos == "windows" && strings.HasPrefix(cmd, `"`) {
+		return "& " + cmd
+	}
+	return cmd
 }

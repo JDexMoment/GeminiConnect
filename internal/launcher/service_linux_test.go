@@ -91,3 +91,24 @@ func TestLinuxServiceLifecycleSystemdAndXDG(t *testing.T) {
 		t.Fatalf("expected %% escaped as %%%% in %q", q)
 	}
 }
+
+func TestLinuxServiceContentMatchesExe(t *testing.T) {
+	unit := "[Service]\nExecStart=\"/opt/agyconnect-old/agyconnect\" watch\n"
+	if linuxServiceContentMatchesExe(unit, "/opt/agyconnect", false) {
+		t.Fatal("substring match must not report executable as matching")
+	}
+	if !linuxServiceContentMatchesExe(unit, "/opt/agyconnect-old/agyconnect", false) {
+		t.Fatal("expected exact ExecStart executable to match")
+	}
+	escapedUnit := "[Service]\nExecStart=\"/opt/100%%app/agyconnect\" watch\n"
+	if !linuxServiceContentMatchesExe(escapedUnit, "/opt/100%app/agyconnect", false) {
+		t.Fatal("expected percent-escaped ExecStart executable to match decoded path")
+	}
+	desktop := "[Desktop Entry]\nExec=\"/opt/agyconnect\" watch\n"
+	if !linuxServiceContentMatchesExe(desktop, "/opt/agyconnect", true) {
+		t.Fatal("expected exact desktop Exec executable to match")
+	}
+	if linuxServiceContentMatchesExe(desktop, "/opt/agy", true) {
+		t.Fatal("expected desktop Exec prefix mismatch to return false")
+	}
+}

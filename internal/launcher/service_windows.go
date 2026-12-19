@@ -35,6 +35,41 @@ func ServiceStatus(_ *config.Paths) ServiceInfo {
 	return serviceStatusWindows(startupVBSPath(), legacyStartupCmdPath())
 }
 
+func serviceMatchesExecutable(_ *config.Paths, exePath string) bool {
+	if strings.TrimSpace(exePath) == "" {
+		return true
+	}
+	vbsPath := startupVBSPath()
+	if vbsPath == "" {
+		return true
+	}
+	data, err := os.ReadFile(vbsPath)
+	if err != nil {
+		// If only legacy .cmd startup script exists, consider it outdated so EnableService migrates it.
+		if leg := legacyStartupCmdPath(); leg != "" {
+			if _, lErr := os.Stat(leg); lErr == nil {
+				return false
+			}
+		}
+		return true
+	}
+	text := decodeMaybeUTF16LE(data)
+	return strings.Contains(strings.ToLower(text), strings.ToLower(exePath))
+}
+
+func decodeMaybeUTF16LE(data []byte) string {
+	if len(data) >= 2 && data[0] == 0xFF && data[1] == 0xFE {
+		body := data[2:]
+		n := len(body) / 2
+		u16 := make([]uint16, n)
+		for i := 0; i < n; i++ {
+			u16[i] = binary.LittleEndian.Uint16(body[i*2 : i*2+2])
+		}
+		return string(utf16.Decode(u16))
+	}
+	return string(data)
+}
+
 func serviceStatusWindows(vbsPath, legacyCmdPath string) ServiceInfo {
 	if vbsPath == "" {
 		return ServiceInfo{Kind: "windows-startup"}

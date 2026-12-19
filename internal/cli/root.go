@@ -30,6 +30,10 @@ type rootOpts struct {
 
 // Execute runs the Cobra root command and returns the process exit code.
 func Execute() int {
+	if len(os.Args) > 0 && isAgyShimInvocation(os.Args[0]) {
+		return runAgyShim(os.Args[1:])
+	}
+
 	for _, arg := range os.Args[1:] {
 		if arg == "--self-test" {
 			b, _ := json.Marshal(map[string]any{
@@ -97,6 +101,7 @@ func Execute() int {
 		newAccountCmd(opts),
 		newWebCmd(opts),
 		newExecCmd(opts),
+		newShimCmd(opts),
 		newMenuCmd(opts),
 		newTrafficCmd(opts),
 	)
@@ -136,6 +141,8 @@ func runDefault(ctx context.Context, opts *rootOpts) error {
 
 	if config.IsHeadless() {
 		if isInteractiveTTY() {
+			exe, _ := os.Executable()
+			launcher.EnsureAgyShimAuto(paths, exe)
 			return runInteractiveMenu(ctx, paths, opts, os.Stdin, os.Stdout)
 		}
 		printHeadlessSummary(paths, opts.port)
@@ -163,6 +170,7 @@ func runDefaultSession(ctx context.Context, opts *rootOpts, paths *config.Paths,
 		proxyHealthy = false
 		fmt.Fprintf(os.Stderr, "Warning: proxy daemon did not start (%v); opening Web UI for diagnostics.\n", err)
 	}
+	launcher.EnsureAgyShimAuto(paths, exe)
 
 	shutdownCh := make(chan struct{}, 1)
 	restartCh := make(chan struct{}, 1)

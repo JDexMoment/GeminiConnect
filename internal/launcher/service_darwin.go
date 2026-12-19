@@ -26,6 +26,19 @@ func ServiceStatus(_ *config.Paths) ServiceInfo {
 	return serviceStatusDarwin(darwinLaunchAgentsDir())
 }
 
+func serviceMatchesExecutable(_ *config.Paths, exePath string) bool {
+	if strings.TrimSpace(exePath) == "" {
+		return true
+	}
+	p, _ := darwinPlistPathsIn(darwinLaunchAgentsDir())
+	data, err := os.ReadFile(p)
+	if err != nil {
+		return true
+	}
+	want := "<string>" + xmlEscape(exePath) + "</string>"
+	return strings.Contains(string(data), want)
+}
+
 func serviceStatusDarwin(dir string) ServiceInfo {
 	p, _ := darwinPlistPathsIn(dir)
 	_, pOK := os.Stat(p)

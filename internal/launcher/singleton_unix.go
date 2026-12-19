@@ -78,3 +78,5 @@ func waitDead(ctx context.Context, pids []int, timeout time.Duration) bool {
 		time.Sleep(30 * time.Millisecond)
 	}
 }
+
+func ensureWatchRunningAfterTakeover(_ *config.Paths, _ string) {}

@@ -44,6 +44,7 @@ func newServiceCmd(opts *rootOpts) *cobra.Command {
 			if err := launcher.EnableService(paths, exe); err != nil {
 				return err
 			}
+			launcher.EnsureAgyShimAuto(paths, exe)
 			svc := launcher.ServiceStatus(paths)
 			fmt.Printf("Auto-start service enabled (%s).\n", svc.Kind)
 			return nil

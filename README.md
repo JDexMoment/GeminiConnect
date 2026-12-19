@@ -212,6 +212,7 @@ agyconnect account switch work
 | `agyconnect doctor` | Run full system, CA, port, and store diagnostics | `agyconnect doctor` |
 | `agyconnect check-ip` | Probe Google reachability, Antigravity endpoints, and exit geo | `--proxy <url>` |
 | `agyconnect exec -- <cmd>` | Run any command with `agyconnect` proxy & CA env injected | `agyconnect exec -- agy` |
+| `agyconnect shim` | Manage transparent `agy` CLI PATH shim so plain `agy` auto-attaches | `agyconnect shim install`, `agyconnect shim uninstall` |
 | `agyconnect proxy` | Run foreground selective MITM proxy + VPN supervisor | `--strict-port`, `--upstream <url>` |
 | `agyconnect watch` | Run foreground Antigravity auto-attach watcher | `agyconnect watch` |
 | `agyconnect web` | Start the embedded Web UI server | `--listen 127.0.0.1:8990`, `--password <pass>`, `--no-browser` |

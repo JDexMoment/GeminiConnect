@@ -360,7 +360,48 @@
     return false;
   }
 
+  function computeAntigravityReadiness(st) {
+    const status = st || window.__lastStatus || {};
+    const rt = status.vpn_runtime || {};
+    const vpnState = status.vpn_state || {};
+    const ipRes = window.__lastIPReport;
+    const vpnRunning = !!rt.running;
+    const vpnEnabled = !!vpnState.enabled;
+    const diags = status.diagnostics || [];
+    const unlockerDiag = diags.find((d) => d.name === "unlockers" && !d.ok);
+
+    if (status.proxy_healthy === false) {
+      return { ready: false, state: "blocked", reason: t("dash.ready.proxyStopped") };
+    }
+    if (status.ca_ready === false) {
+      return { ready: false, state: "blocked", reason: t("dash.ready.caMissing") };
+    }
+    if (unlockerDiag) {
+      return { ready: false, state: "blocked", reason: t("dash.ready.unlockerConflict") };
+    }
+    if (rt.last_error && !vpnRunning) {
+      return { ready: false, state: "blocked", reason: t("dash.ready.vpnFailed", { err: rt.last_error }) };
+    }
+    if (vpnEnabled && !vpnRunning) {
+      return { ready: false, state: "connecting", reason: t("dash.vpn.connectingNode") };
+    }
+    if (ipRes && (ipRes.status === "blocked" || ipRes.geo?.is_restricted)) {
+      return { ready: false, state: "blocked", reason: t("dash.ready.ipBlocked") };
+    }
+    if (ipRes && (ipRes.status === "error" || ipRes.error)) {
+      return { ready: false, state: "blocked", reason: t("dash.ready.unreachable") };
+    }
+    if (ipRes && !isDirectIPClean() && !vpnRunning) {
+      return { ready: false, state: "blocked", reason: t("dash.ready.notClean") };
+    }
+    return { ready: true, state: "ready", reason: "" };
+  }
+
+  const HERO_ICON_READY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2" /><polyline points="2 17 12 22 22 17" /><polyline points="2 12 12 17 22 12" /></svg>`;
+  const HERO_ICON_BLOCKED = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="15" y1="9" x2="9" y2="15" /><line x1="9" y1="9" x2="15" y2="15" /></svg>`;
+
   function renderStatus(st) {
+    window.__lastStatus = st;
     evaluateStatusAlerts(st);
     if (st?.star_prompt && typeof st.star_prompt.show === "boolean") {
       starPromptEligible = st.star_prompt.show;
@@ -393,6 +434,8 @@
       gateExeRow.classList.add("hidden");
     }
     document.getElementById("version-badge").textContent = st.version || "v2";
+    const sbVer = document.getElementById("sidebar-version-badge");
+    if (sbVer) sbVer.textContent = st.version || "v2";
 
     const proxyBadge = document.getElementById("dash-proxy-badge");
     const proxyStatusText = document.getElementById("dash-proxy-status-text");
@@ -400,24 +443,52 @@
     const caCertEl = document.getElementById("dash-ca-cert");
     const agyPidsEl = document.getElementById("dash-agy-pids");
 
+    const readiness = computeAntigravityReadiness(st);
+    window.__agyReadiness = readiness;
+    const isBlocked = readiness.state === "blocked";
+    const isConnecting = readiness.state === "connecting";
+
     if (proxyBadge) {
-      proxyBadge.className = "dash-pill " + (st.proxy_healthy ? "is-primary" : "is-error");
+      proxyBadge.className = "dash-pill " + (isBlocked ? "is-error" : (isConnecting ? "is-secondary" : "is-primary"));
     }
     if (proxyStatusText) {
-      proxyStatusText.textContent = st.proxy_healthy ? t("dash.proxy.running") : t("dash.proxy.stopped");
+      proxyStatusText.textContent = isBlocked
+        ? (st.proxy_healthy ? t("dash.ready.badgeBlocked") : t("dash.proxy.stopped"))
+        : (isConnecting ? t("dash.ready.badgeConnecting") : t("dash.proxy.running"));
+    }
+    const inlineStatus = document.getElementById("dash-hero-inline-status");
+    const inlineStatusText = document.getElementById("dash-hero-inline-text");
+    if (inlineStatus) {
+      inlineStatus.className = "dash-inline-status " + (isBlocked ? "is-error" : (isConnecting ? "is-secondary" : "is-primary"));
+    }
+    if (inlineStatusText) {
+      inlineStatusText.textContent = isBlocked
+        ? (st.proxy_healthy ? t("dash.ready.badgeBlocked") : t("dash.proxy.stopped"))
+        : (isConnecting ? t("dash.ready.badgeConnecting") : t("dash.proxy.active"));
+    }
+    const sbLine = document.getElementById("sidebar-status-line");
+    const sbText = document.getElementById("sidebar-status-text");
+    if (sbLine) sbLine.classList.toggle("is-error", isBlocked);
+    if (sbText) {
+      sbText.textContent = isBlocked
+        ? (st.proxy_healthy ? t("dash.ready.badgeBlocked") : t("dash.proxy.stopped"))
+        : (isConnecting ? t("dash.ready.badgeConnecting") : t("dash.proxy.running"));
     }
     const headerStatusPill = document.getElementById("header-status-pill");
     const headerStatusText = document.getElementById("header-status-text");
     if (headerStatusPill) {
-      headerStatusPill.classList.toggle("is-error", !st.proxy_healthy);
+      headerStatusPill.classList.toggle("is-error", isBlocked);
     }
     if (headerStatusText) {
-      headerStatusText.textContent = st.proxy_healthy ? t("dash.proxy.running") : t("dash.proxy.stopped");
+      headerStatusText.textContent = isBlocked
+        ? (st.proxy_healthy ? t("dash.ready.badgeBlocked") : t("dash.proxy.stopped"))
+        : (isConnecting ? t("dash.ready.badgeConnecting") : t("dash.proxy.running"));
     }
     const heroOrb = document.getElementById("dash-hero-orb");
     if (heroOrb) {
-      heroOrb.classList.toggle("is-error", !st.proxy_healthy);
-      heroOrb.classList.toggle("is-ready", !!st.proxy_healthy);
+      heroOrb.classList.toggle("is-error", isBlocked);
+      heroOrb.classList.toggle("is-ready", !isBlocked);
+      heroOrb.innerHTML = isBlocked ? HERO_ICON_BLOCKED : HERO_ICON_READY;
     }
     if (proxyPortEl) {
       proxyPortEl.textContent = st.proxy_port ? String(st.proxy_port) : "-";
@@ -441,11 +512,39 @@
         agyPidsEl.className = "dash-metric-md";
       }
     }
+    const launchBtnEl = document.getElementById("btn-app-launch");
     const launchLabelEl = document.getElementById("dash-agy-launch-label");
+    if (launchBtnEl) {
+      launchBtnEl.classList.toggle("dash-btn-primary", !isBlocked);
+      launchBtnEl.classList.toggle("dash-btn-danger-outline", isBlocked);
+    }
     if (launchLabelEl) {
-      const wantKey = (pidCount > 0 && unattachedCount > 0) ? "dash.proxy.refreshAttach" : "dash.proxy.launch";
+      const wantKey = isBlocked
+        ? "dash.ready.launchBlocked"
+        : ((pidCount > 0 && unattachedCount > 0) ? "dash.proxy.refreshAttach" : "dash.proxy.launch");
       launchLabelEl.dataset.i18n = wantKey;
       launchLabelEl.textContent = t(wantKey);
+    }
+
+    const cliCmdEl = document.getElementById("dash-cli-exec-cmd");
+    if (cliCmdEl) {
+      cliCmdEl.textContent = st.cli_exec_cmd || "agyconnect exec -- agy";
+    }
+    const cliPillEl = document.getElementById("dash-cli-shim-pill");
+    if (cliPillEl) {
+      const shim = st.cli_shim || {};
+      let key = "dash.proxy.cliManual";
+      let cls = "dash-cli-pill";
+      if (shim.installed && shim.in_path) {
+        key = "dash.proxy.cliReady";
+        cls = "dash-cli-pill is-ready";
+      } else if (shim.installed) {
+        key = "dash.proxy.cliRestart";
+        cls = "dash-cli-pill is-warn";
+      }
+      cliPillEl.className = cls;
+      cliPillEl.dataset.i18n = key;
+      cliPillEl.textContent = t(key);
     }
 
     const rt = st.vpn_runtime || {};
@@ -591,12 +690,17 @@
 
     const heroSub = document.getElementById("dash-hero-subtitle");
     if (heroSub) {
-      if (!st.proxy_healthy) {
-        heroSub.textContent = t("dash.proxy.stopped");
-      } else if (!st.ca_ready) {
-        heroSub.textContent = t("diag.caMissing");
+      if (isBlocked) {
+        heroSub.textContent = t("dash.ready.cannotEnter", { reason: readiness.reason });
+        heroSub.classList.remove("hidden");
+        heroSub.classList.add("is-error");
+      } else if (isConnecting) {
+        heroSub.textContent = readiness.reason;
+        heroSub.classList.remove("hidden");
+        heroSub.classList.remove("is-error");
       } else {
-        heroSub.textContent = "Your local proxy & CA bridge are active.";
+        heroSub.classList.add("hidden");
+        heroSub.classList.remove("is-error");
       }
     }
     const xrayBtn = document.getElementById("btn-install-xray");
@@ -618,7 +722,7 @@
       spBtn.classList.toggle("dash-btn-active", !!sp.active);
     }
     if (spText) {
-      spText.textContent = sp.active ? t("dash.proxy.sysProxyOn") : t("dash.proxy.sysProxyOff");
+      spText.textContent = sp.active ? t("dash.proxy.toggleOn") : t("dash.proxy.toggleOff");
     }
   }
 
@@ -1063,8 +1167,16 @@
   }
   const appLaunchBtn = document.getElementById("btn-app-launch");
   appLaunchBtn.addEventListener("click", async () => {
+    if (window.__agyReadiness?.state === "blocked") {
+      toast(t("dash.ready.launchWarnToast", { reason: window.__agyReadiness.reason }), true);
+    }
     appLaunchBtn.disabled = true;
     try { await api("/api/app/launch", { method: "POST" }); toast(t("toast.launchedAgy")); await refreshAll(); } catch (e) { toast(e.message, true); } finally { appLaunchBtn.disabled = false; }
+  });
+  document.getElementById("btn-copy-cli-cmd")?.addEventListener("click", async () => {
+    const cmd = document.getElementById("dash-cli-exec-cmd")?.textContent?.trim() || "agyconnect exec -- agy";
+    await copyText(cmd);
+    toast(t("toast.cliCmdCopied"));
   });
   function renderIPReport(res) {
     const el = document.getElementById("ip-report");
@@ -1119,10 +1231,14 @@
     if (res.err) summary += ` (${res.err})`;
 
     const geo = res.geo || {};
+    const cc = String(geo.country_code || "").trim().toUpperCase();
+    const flag = /^[A-Z]{2}$/.test(cc)
+      ? String.fromCodePoint(0x1F1E6 + cc.charCodeAt(0) - 65, 0x1F1E6 + cc.charCodeAt(1) - 65)
+      : "";
     if (geo.ip) {
-      window.__lastExitIP = `${geo.ip} (${geo.country_code || "-"})`;
+      window.__lastExitIP = geo.ip;
       const exitEl = document.getElementById("dash-exit-ip");
-      if (exitEl) exitEl.textContent = window.__lastExitIP;
+      if (exitEl) exitEl.textContent = geo.ip;
     }
     const tags = [];
     if (geo.is_datacenter) tags.push(t("probe.tagDatacenter"));
@@ -1169,7 +1285,7 @@
     }
 
     if (dashExitIp) {
-      dashExitIp.textContent = geo.ip ? `${geo.ip} (${geo.country_code || "-"})` : t("probe.unknown");
+      dashExitIp.textContent = geo.ip ? geo.ip : t("probe.unknown");
     }
     if (dashExitLat) {
       const lat = Number(res.latency_ms || 0);
@@ -1177,10 +1293,18 @@
       dashExitLat.className = "dash-ping-badge" + (lat && lat < 800 ? " is-good" : "");
     }
     if (dashExitOrg) {
-      const modeLabel = window.__dashVpnRunning ? t("dash.vpn.vpnExit") : t("dash.vpn.directExit");
-      const orgPart = geo.org || geo.country || t("dash.vpn.unknownIsp");
-      window.__lastExitOrg = `${orgPart} · ${modeLabel}`;
+      const countryName = geo.country || geo.country_code || t("probe.unknown");
+      const countryStr = cc ? `${countryName} (${cc})` : countryName;
+      window.__lastExitOrg = flag ? `${flag} ${countryStr}` : countryStr;
       dashExitOrg.textContent = window.__lastExitOrg;
+    }
+    const dashProviderEl = document.getElementById("dash-exit-provider");
+    if (dashProviderEl) {
+      dashProviderEl.textContent = geo.org || t("dash.vpn.unknownIsp");
+    }
+    const dashRouteEl = document.getElementById("dash-exit-route");
+    if (dashRouteEl) {
+      dashRouteEl.textContent = window.__dashVpnRunning ? t("dash.vpn.vpnExit") : t("dash.vpn.directExit");
     }
     if (dashHealthDot) {
       dashHealthDot.className = "dash-health-dot " + (st === "ok" ? "is-ok" : (st === "reachable" ? "is-warn" : "is-err"));
@@ -1259,11 +1383,18 @@
           toast(t("vpn.pool.disconnected"));
         } else {
           await api("/api/vpn/connect", { method: "POST" });
+          window.__lastIPReport = null;
           toast(t("vpn.pool.connectingTop"));
         }
         window.__lastExitOrg = "";
+        const dashProviderEl = document.getElementById("dash-exit-provider");
+        if (dashProviderEl) dashProviderEl.textContent = "-";
+        const dashRouteEl = document.getElementById("dash-exit-route");
+        if (dashRouteEl) dashRouteEl.textContent = "-";
         await refreshAll();
-        if (wasRunning) runEndpointProbe();
+        if (wasRunning || window.__lastStatus?.vpn_runtime?.running) {
+          runEndpointProbe();
+        }
       } catch (e) {
         monitorState.userInitiatedVpnDisconnect = false;
         toast(e.message, true);
@@ -1486,7 +1617,17 @@
     });
   }
   document.getElementById("btn-vpn-connect").addEventListener("click", async () => {
-    try { await api("/api/vpn/connect", { method: "POST" }); toast(t("vpn.pool.connecting")); refreshAll(); } catch (e) { toast(e.message, true); }
+    try {
+      await api("/api/vpn/connect", { method: "POST" });
+      window.__lastIPReport = null;
+      window.__lastExitOrg = "";
+      const dashProviderEl = document.getElementById("dash-exit-provider");
+      if (dashProviderEl) dashProviderEl.textContent = "-";
+      const dashRouteEl = document.getElementById("dash-exit-route");
+      if (dashRouteEl) dashRouteEl.textContent = "-";
+      toast(t("vpn.pool.connecting"));
+      await refreshAll();
+    } catch (e) { toast(e.message, true); }
   });
   document.getElementById("btn-vpn-disconnect").addEventListener("click", async () => {
     const disBtn = document.getElementById("btn-vpn-disconnect");
@@ -1826,16 +1967,6 @@
     const titleEl = document.getElementById("xray-progress-title");
     const metaEl = document.getElementById("xray-progress-meta");
     const fillEl = document.getElementById("xray-progress-fill");
-    const heroSub = document.getElementById("dash-hero-subtitle");
-    if (heroSub) {
-      if (!st.proxy_healthy) {
-        heroSub.textContent = t("dash.proxy.stopped");
-      } else if (!st.ca_ready) {
-        heroSub.textContent = t("diag.caMissing");
-      } else {
-        heroSub.textContent = "Your local proxy & CA bridge are active.";
-      }
-    }
     const xrayBtn = document.getElementById("btn-install-xray");
     if (!banner || !st) return;
 

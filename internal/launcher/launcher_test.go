@@ -311,6 +311,117 @@ func TestSingleInstanceSkipsRestartParentPID(t *testing.T) {
 	}
 }
 
+func TestIsPersistentAgyConnectArgs(t *testing.T) {
+	cases := []struct {
+		args []string
+		want bool
+	}{
+		{nil, true},
+		{[]string{"--port", "19200"}, true},
+		{[]string{"--dir=/tmp/state", "--port=19201"}, true},
+		{[]string{"web", "--no-browser"}, true},
+		{[]string{"proxy", "--port", "19200"}, true},
+		{[]string{"watch"}, true},
+		{[]string{"menu"}, true},
+		{[]string{"exec", "--", "agy"}, false},
+		{[]string{"shim", "status"}, false},
+		{[]string{"status"}, false},
+		{[]string{"doctor"}, false},
+		{[]string{"update"}, false},
+		{[]string{"--self-test"}, false},
+		{[]string{"--help"}, false},
+		{[]string{"--version"}, false},
+	}
+	for _, tc := range cases {
+		if got := isPersistentAgyConnectArgs(tc.args); got != tc.want {
+			t.Errorf("isPersistentAgyConnectArgs(%v) = %v, want %v", tc.args, got, tc.want)
+		}
+	}
+}
+
+func TestExtractArgsAfterExeAndSelfBinaryPath(t *testing.T) {
+	macPath := "/Applications/AgyConnect Old.app/Contents/MacOS/agyconnect"
+	if !isSelfBinaryPath(macPath, "", "") {
+		t.Fatalf("expected macOS app bundle binary to match self")
+	}
+	if isSelfBinaryPath("/Applications/AgyConnect.app/Contents/MacOS/AgyConnectLauncher", "", "") {
+		t.Fatalf("launcher shell script should not match agyconnect binary")
+	}
+	if isSelfBinaryPath("/Users/test/.config/agy-proxy/shims/agy", "", "") {
+		t.Fatalf("agy shim should not match agyconnect binary")
+	}
+	args := extractArgsAfterExe(macPath+" proxy --port 19200", macPath)
+	if !isPersistentAgyConnectArgs(args) || len(args) != 3 || args[0] != "proxy" {
+		t.Fatalf("unexpected extracted macOS args: %v", args)
+	}
+	winCmd := `"C:\Program Files\AgyConnect\agyconnect.exe" exec -- agy`
+	winArgs := extractArgsAfterExe(winCmd, `C:\Program Files\AgyConnect\agyconnect.exe`)
+	if isPersistentAgyConnectArgs(winArgs) || len(winArgs) != 3 || winArgs[0] != "exec" {
+		t.Fatalf("unexpected extracted Windows args: %v", winArgs)
+	}
+}
+
+func TestListTakeoverTargetPIDsIncludesLegacyAndDaemonPIDs(t *testing.T) {
+	tmp := t.TempDir()
+	t.Setenv("TMPDIR", tmp)
+	t.Setenv("TMP", tmp)
+	t.Setenv("TEMP", tmp)
+	paths, _ := config.ResolvePaths(filepath.Join(tmp, "state"))
+	_ = config.EnsureDir(paths.BaseDir, 0o700)
+
+	legacyPID := legacyGlobalInstancePIDPath()
+	_ = os.WriteFile(legacyPID, []byte("11111"), 0o644)
+	_ = os.WriteFile(filepath.Join(paths.BaseDir, "watch.pid"), []byte("22222"), 0o644)
+	_ = os.WriteFile(paths.PIDFile(), []byte("33333"), 0o644)
+
+	targets := listTakeoverTargetPIDs(paths, legacyPID)
+	found := make(map[int]bool, len(targets))
+	for _, pid := range targets {
+		found[pid] = true
+	}
+	if found[11111] {
+		t.Errorf("expected unverified legacy PID 11111 to be skipped, got %v", targets)
+	}
+	for _, pid := range []int{22222, 33333} {
+		if !found[pid] {
+			t.Errorf("expected daemon PID %d in takeover targets, got %v", pid, targets)
+		}
+	}
+	if _, err := os.Stat(legacyPID); err != nil {
+		t.Fatalf("expected legacy PID file %s to remain until stopPIDs completes, err=%v", legacyPID, err)
+	}
+}
+
+func TestIsTemporaryMountPathAndNonDefaultProfileGuard(t *testing.T) {
+	if !isTemporaryMountPath("/Volumes/AgyConnect/AgyConnect.app/Contents/MacOS/agyconnect") {
+		t.Fatal("expected /Volumes path to be treated as temporary mount")
+	}
+	if !isTemporaryMountPath("/private/var/folders/ab/cd/T/AppTranslocation/agyconnect") {
+		t.Fatal("expected AppTranslocation temp path to be treated as temporary mount")
+	}
+	if isTemporaryMountPath("/Applications/AgyConnect.app/Contents/MacOS/agyconnect") {
+		t.Fatal("expected /Applications path not to be treated as temporary mount")
+	}
+
+	customPaths, _ := config.ResolvePaths(t.TempDir())
+	if shouldRefreshEnabledService(customPaths, "/Applications/AgyConnect.app/Contents/MacOS/agyconnect") {
+		t.Fatal("expected non-default profile not to refresh global OS service")
+	}
+}
+
+func TestSplitCommandLineAndApostropheArgs(t *testing.T) {
+	winCmd := `agyconnect --dir C:\Users\O'Brien\state exec -- agy chat`
+	args := extractArgsAfterExe(winCmd, "agyconnect")
+	if isPersistentAgyConnectArgs(args) {
+		t.Fatalf("expected unquoted apostrophe exec command not to be persistent: %v", args)
+	}
+	quoted := `"C:\Program Files\AgyConnect\agyconnect.exe" --dir "C:\Users\O'Brien\state" exec -- agy chat`
+	qArgs := extractArgsAfterExe(quoted, `C:\Program Files\AgyConnect\agyconnect.exe`)
+	if isPersistentAgyConnectArgs(qArgs) || len(qArgs) != 6 || qArgs[1] != `C:\Users\O'Brien\state` {
+		t.Fatalf("unexpected double-quoted apostrophe args: %v", qArgs)
+	}
+}
+
 func TestSingleInstancePathsIsolatedByBaseDir(t *testing.T) {
 	tmp := t.TempDir()
 	p1, _ := config.ResolvePaths(filepath.Join(tmp, "dir1"))

@@ -54,11 +54,6 @@ func runWebSession(
 	password string,
 	noBrowser bool,
 ) (bool, string, error) {
-	if err := launcher.AcquireSingleInstance(ctx, paths, opts.port); err != nil {
-		return false, "", err
-	}
-	defer launcher.ReleaseSingleInstance()
-
 	shutdownCh := make(chan struct{}, 1)
 	restartCh := make(chan struct{}, 1)
 	srv, err := api.NewServer(api.Options{
@@ -74,6 +69,19 @@ func runWebSession(
 	if err != nil {
 		return false, "", err
 	}
+
+	if err := launcher.AcquireSingleInstance(ctx, paths, opts.port); err != nil {
+		return false, "", err
+	}
+	defer launcher.ReleaseSingleInstance()
+	startedDaemon := false
+	if _, err := launcher.StartProxyDaemon(ctx, paths, opts.port, exe); err != nil {
+		fmt.Fprintf(os.Stderr, "Warning: proxy daemon did not start (%v); opening Web UI for diagnostics.\n", err)
+	} else {
+		startedDaemon = true
+	}
+	launcher.EnsureAgyShimAuto(paths, exe)
+
 	var uiURL string
 	for attempt := 0; attempt < 5; attempt++ {
 		uiURL, err = srv.Start(ctx)
@@ -83,6 +91,9 @@ func runWebSession(
 		time.Sleep(200 * time.Millisecond)
 	}
 	if err != nil {
+		if startedDaemon && !launcher.ServiceStatus(paths).Enabled {
+			_ = launcher.StopProxyDaemon(paths, opts.port)
+		}
 		return false, "", err
 	}
 	if err := srv.VerifyReady(ctx, 3*time.Second); err != nil {

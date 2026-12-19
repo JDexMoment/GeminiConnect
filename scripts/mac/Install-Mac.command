@@ -218,6 +218,7 @@ if [ "$INSTALL_DIR" = "${HOME}/.local/bin" ]; then
 fi
 
 rm -f "${HOME}/.agyconnect/app.stamp" "${HOME}/.config/agy-proxy/app.stamp"
+"$APP_BIN" shim install >/dev/null 2>&1 || true
 
 echo ""
 echo "Installed successfully!"

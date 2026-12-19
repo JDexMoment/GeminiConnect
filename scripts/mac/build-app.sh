@@ -76,38 +76,97 @@ fi
 
 CUR_STAMP="$(stat -f '%i:%m' "$BIN" 2>/dev/null || echo '')"
 PREV_STAMP="$(cat "$STAMP_FILE" 2>/dev/null || echo '')"
+OLD_PID="$(cat "$PID_FILE" 2>/dev/null || echo '')"
+OLD_COMM=""
+if [ -n "$OLD_PID" ] && kill -0 "$OLD_PID" 2>/dev/null; then
+  OLD_COMM="$(ps -p "$OLD_PID" -o comm= 2>/dev/null || echo '')"
+fi
+is_persistent_args() {
+  local raw="$1"
+  # shellcheck disable=SC2086
+  set -- $raw
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --self-test|--help|-h|--version|-v)
+        return 1
+        ;;
+      --port|--dir)
+        shift 2 2>/dev/null || return 0
+        ;;
+      --port=*|--dir=*|-*)
+        shift
+        ;;
+      web|menu|proxy|watch)
+        return 0
+        ;;
+      *)
+        return 1
+        ;;
+    esac
+  done
+  return 0
+}
 
-if [ -n "$CUR_STAMP" ] && [ "$CUR_STAMP" = "$PREV_STAMP" ] && curl -sf --max-time 1 "${UI_URL}/" >/dev/null 2>&1; then
-  if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE" 2>/dev/null || echo 0)" 2>/dev/null; then
-    OPEN_URL="$UI_URL"
-    if [ -f "${STAMP_DIR}/ui.url" ]; then
-      SAVED_URL="$(cat "${STAMP_DIR}/ui.url" 2>/dev/null || echo '')"
-      if [ -n "$SAVED_URL" ]; then
-        OPEN_URL="$SAVED_URL"
+FOREIGN_PIDS=()
+if pgrep -x agyconnect >/dev/null 2>&1; then
+  while IFS= read -r line; do
+    pid="${line%% *}"
+    proc_comm="${line#* }"
+    [ -z "$pid" ] && continue
+    case "$proc_comm" in
+      agyconnect|*/agyconnect) ;;
+      *) continue ;;
+    esac
+    if [ "$proc_comm" != "$BIN" ]; then
+      proc_cmd="$(ps -p "$pid" -o command= 2>/dev/null || echo '')"
+      proc_args="${proc_cmd#"$proc_comm"}"
+      if is_persistent_args "$proc_args"; then
+        FOREIGN_PIDS+=("$pid")
       fi
     fi
-    open "$OPEN_URL"
-    exit 0
-  fi
+  done < <(ps -axo pid=,comm= | sed 's/^[[:space:]]*//')
+fi
+HAS_FOREIGN_INSTANCE=0
+if [ "${#FOREIGN_PIDS[@]}" -gt 0 ]; then
+  HAS_FOREIGN_INSTANCE=1
 fi
 
-# Stop any stale/older agyconnect instances before launching the new binary
-if [ "$CUR_STAMP" != "$PREV_STAMP" ] && pgrep -x agyconnect >/dev/null 2>&1; then
-  pkill -x agyconnect 2>/dev/null || true
+if [ -n "$CUR_STAMP" ] && [ "$CUR_STAMP" = "$PREV_STAMP" ] && [ "$OLD_COMM" = "$BIN" ] && [ "$HAS_FOREIGN_INSTANCE" -eq 0 ] && curl -sf --max-time 1 "${UI_URL}/" >/dev/null 2>&1; then
+  OPEN_URL="$UI_URL"
+  if [ -f "${STAMP_DIR}/ui.url" ]; then
+    SAVED_URL="$(cat "${STAMP_DIR}/ui.url" 2>/dev/null || echo '')"
+    if [ -n "$SAVED_URL" ]; then
+      OPEN_URL="$SAVED_URL"
+    fi
+  fi
+  open "$OPEN_URL"
+  exit 0
+fi
+
+# Stop any stale/older persistent agyconnect instances before launching the new binary
+# (Go's AcquireSingleInstance also enforces this while sparing short-lived commands like `exec`).
+if [ "$HAS_FOREIGN_INSTANCE" -eq 1 ]; then
+  kill "${FOREIGN_PIDS[@]}" 2>/dev/null || true
   for _ in {1..20}; do
-    pgrep -x agyconnect >/dev/null 2>&1 || break
+    still_alive=0
+    for pid in "${FOREIGN_PIDS[@]}"; do
+      if kill -0 "$pid" 2>/dev/null; then
+        still_alive=1
+        break
+      fi
+    done
+    [ "$still_alive" -eq 0 ] && break
     sleep 0.1
   done
-  pkill -9 -x agyconnect 2>/dev/null || true
-elif [ -f "$PID_FILE" ]; then
-  OLD_PID="$(cat "$PID_FILE" 2>/dev/null || echo '')"
-  if [ -n "$OLD_PID" ] && kill -0 "$OLD_PID" 2>/dev/null; then
-    kill "$OLD_PID" 2>/dev/null || true
-    for _ in {1..15}; do
-      kill -0 "$OLD_PID" 2>/dev/null || break
-      sleep 0.1
-    done
-  fi
+  for pid in "${FOREIGN_PIDS[@]}"; do
+    kill -9 "$pid" 2>/dev/null || true
+  done
+elif [ -n "$OLD_PID" ] && kill -0 "$OLD_PID" 2>/dev/null && { [ "$CUR_STAMP" != "$PREV_STAMP" ] || [ "$OLD_COMM" != "$BIN" ]; }; then
+  kill "$OLD_PID" 2>/dev/null || true
+  for _ in {1..15}; do
+    kill -0 "$OLD_PID" 2>/dev/null || break
+    sleep 0.1
+  done
 fi
 
 mkdir -p "$STAMP_DIR"
