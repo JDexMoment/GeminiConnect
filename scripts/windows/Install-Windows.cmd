@@ -26,12 +26,7 @@ if errorlevel 1 (
   exit /b 1
 )
 
-powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-  "$w=New-Object -ComObject WScript.Shell;" ^
-  "$d=$w.CreateShortcut([Environment]::GetFolderPath('Desktop')+'\AgyConnect.lnk');" ^
-  "$d.TargetPath='%DEST%\agyconnect.exe';$d.WorkingDirectory='%DEST%';$d.Save();" ^
-  "$s=$w.CreateShortcut($env:APPDATA+'\Microsoft\Windows\Start Menu\Programs\AgyConnect.lnk');" ^
-  "$s.TargetPath='%DEST%\agyconnect.exe';$s.WorkingDirectory='%DEST%';$s.Save();"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$w=New-Object -ComObject WScript.Shell; $d=$w.CreateShortcut([Environment]::GetFolderPath('Desktop')+'\AgyConnect.lnk'); $d.TargetPath='%DEST%\agyconnect.exe'; $d.WorkingDirectory='%DEST%'; $d.Save(); $s=$w.CreateShortcut($env:APPDATA+'\Microsoft\Windows\Start Menu\Programs\AgyConnect.lnk'); $s.TargetPath='%DEST%\agyconnect.exe'; $s.WorkingDirectory='%DEST%'; $s.Save();"
 if errorlevel 1 (
   echo [WARN] Binary installed, but shortcut creation failed.
 ) else (
